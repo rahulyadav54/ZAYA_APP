@@ -1,6 +1,5 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.firebase.auth.FirebaseUser
 
 data class LoginResult(val role: String, val name: String)
@@ -52,8 +51,8 @@ class AuthRepository(
         }
     }
 
-    suspend fun signInWithGoogle(account: GoogleSignInAccount): Result<String> {
-        val result = authManager.signInWithGoogle(account)
+    suspend fun signInWithGitHub(activity: android.app.Activity): Result<String> {
+        val result = authManager.signInWithGitHub(activity)
         return if (result.isSuccess) {
             val user = authManager.getCurrentUser()
             if (user != null) {
@@ -62,7 +61,7 @@ class AuthRepository(
                     val newUser = User(
                         uid = user.uid,
                         email = user.email ?: "",
-                        name = user.displayName ?: "Google User",
+                        name = user.displayName ?: "GitHub User",
                         role = "user"
                     )
                     userRepository.saveUserToFirestore(newUser)
@@ -70,10 +69,10 @@ class AuthRepository(
                 }
                 Result.success(role)
             } else {
-                Result.failure(Exception("User not found after Google Sign-in"))
+                Result.failure(Exception("User not found after GitHub Sign-in"))
             }
         } else {
-            Result.failure(result.exceptionOrNull() ?: Exception("Google login failed"))
+            Result.failure(result.exceptionOrNull() ?: Exception("GitHub login failed"))
         }
     }
 
@@ -95,8 +94,6 @@ class AuthRepository(
             Result.failure(e)
         }
     }
-
-    fun getGoogleSignInIntent(): android.content.Intent = authManager.getSignInIntent()
 
     fun signOut() {
         authManager.signOut()

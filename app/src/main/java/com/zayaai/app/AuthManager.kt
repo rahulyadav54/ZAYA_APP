@@ -1,12 +1,9 @@
 package com.zayaai.app
 
+import android.app.Activity
 import android.content.Context
-import android.content.Intent
-import com.google.android.gms.auth.api.signin.GoogleSignIn
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.OAuthProvider
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.tasks.await
@@ -14,31 +11,17 @@ import kotlinx.coroutines.tasks.await
 class AuthManager(private val context: Context) {
     private val auth: FirebaseAuth = Firebase.auth
 
-    fun getSignInIntent(): Intent {
-        val defaultClientId = "493304702545-6fhbfpd1t3fbiln9fqgvi19rp8uugtk2.apps.googleusercontent.com"
-        val webClientId = try {
-            val resId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
-            if (resId != 0) context.getString(resId) else defaultClientId
-        } catch (_: Exception) {
-            defaultClientId
-        }
-
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(webClientId)
-            .requestEmail()
-            .build()
-        val googleSignInClient = GoogleSignIn.getClient(context, gso)
-        // Clear previous account selection state so the account chooser dialog prompts cleanly
-        try {
-            googleSignInClient.signOut()
-        } catch (_: Exception) {}
-        return googleSignInClient.signInIntent
-    }
-
-    suspend fun signInWithGoogle(account: GoogleSignInAccount): Result<Boolean> {
+    suspend fun signInWithGitHub(activity: Activity): Result<Boolean> {
         return try {
-            val credential = GoogleAuthProvider.getCredential(account.idToken, null)
-            auth.signInWithCredential(credential).await()
+            val pending = auth.pendingAuthResult
+            if (pending != null) {
+                pending.await()
+                return Result.success(true)
+            }
+            val provider = OAuthProvider.newBuilder("github.com")
+                .setScopes(listOf("user:email"))
+                .build()
+            auth.startActivityForSignInWithProvider(activity, provider).await()
             Result.success(true)
         } catch (e: Exception) {
             Result.failure(e)
@@ -118,7 +101,5 @@ class AuthManager(private val context: Context) {
 
     fun signOut() {
         auth.signOut()
-        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN).build()
-        GoogleSignIn.getClient(context, gso).signOut()
     }
 }

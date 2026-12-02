@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -20,6 +20,7 @@ import com.zayaai.app.ui.theme.*
 @Composable
 fun ToDoScreen(viewModel: ToDoViewModel, paddingValues: PaddingValues) {
     val tasks by viewModel.tasks.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
     var newTask by remember { mutableStateOf("") }
 
     Column(
@@ -50,7 +51,7 @@ fun ToDoScreen(viewModel: ToDoViewModel, paddingValues: PaddingValues) {
             IconButton(
                 onClick = {
                     if (newTask.isNotBlank()) {
-                        viewModel.addTask(newTask)
+                        viewModel.addTask(newTask, context)
                         newTask = ""
                     }
                 },

@@ -122,6 +122,14 @@ fun NavigationGraph(
             val documentAnalyzerViewModel: DocumentAnalyzerViewModel = viewModel()
             DocumentAnalyzerScreen(viewModel = documentAnalyzerViewModel, paddingValues = paddingValues)
         }
+        composable(Screen.HandwritingScanner.route) {
+            val hwViewModel: HandwritingScannerViewModel = viewModel()
+            HandwritingScannerScreen(viewModel = hwViewModel, paddingValues = paddingValues)
+        }
+        composable(Screen.PredictiveAnalytics.route) {
+            val mlViewModel: PredictiveAnalyticsViewModel = viewModel()
+            PredictiveAnalyticsScreen(viewModel = mlViewModel, paddingValues = paddingValues)
+        }
 
         // Productivity Tools
         composable(Screen.PromptLibrary.route) {

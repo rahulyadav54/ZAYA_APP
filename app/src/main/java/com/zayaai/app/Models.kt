@@ -20,6 +20,8 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object TextWriter : Screen("text_writer", "Text Writer", Icons.Rounded.Edit)
     object QuizGenerator : Screen("quiz_gen", "Quiz Generator", Icons.Rounded.Quiz)
     object DocumentAnalyzer : Screen("doc_analyzer", "Document Analyzer", Icons.Rounded.Description)
+    object HandwritingScanner : Screen("handwriting_scanner", "Handwriting Scanner", Icons.Rounded.Draw)
+    object PredictiveAnalytics : Screen("predictive_analytics", "Predictive Analytics", Icons.Rounded.Analytics)
     object PPTGenerator : Screen("ppt_gen", "PPT Generator", Icons.Rounded.Slideshow)
     object PromptEngineer : Screen("prompt_engineer", "Prompt Engineer", Icons.Rounded.AutoFixHigh)
     

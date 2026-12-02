@@ -1,34 +1,60 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
+import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 
 class PPTGeneratorViewModel : ViewModel() {
+
+    // ─── Settings State ───
+    var selectedTheme by mutableStateOf(PresentationTheme.MODERN_CORPORATE)
+    var selectedAudience by mutableStateOf("Professionals")
+    var selectedDepth by mutableStateOf("Detailed")
+    var selectedLanguage by mutableStateOf("English")
+    var includeSpeakerNotes by mutableStateOf(true)
 
     // ─── Generation State ───
     var isGenerating by mutableStateOf(false)
         private set
 
-    var generatedOutline by mutableStateOf("")
+    var statusMessage by mutableStateOf("")
         private set
 
-    var pptFileUrl by mutableStateOf("")
+    var slides by mutableStateOf<List<RichSlide>>(emptyList())
         private set
+
+    var currentTopic by mutableStateOf("")
+        private set
+
+    var selectedPreviewIndex by mutableIntStateOf(0)
 
     var errorMessage by mutableStateOf("")
         private set
 
-    // ─── Download State ───
+    // ─── Export / Download State ───
     var isDownloading by mutableStateOf(false)
         private set
 
@@ -38,40 +64,49 @@ class PPTGeneratorViewModel : ViewModel() {
     var downloadedFileName by mutableStateOf("")
         private set
 
+    var exportedFileUri by mutableStateOf<Uri?>(null)
+        private set
+
     var downloadProgress by mutableFloatStateOf(0f)
         private set
 
     /**
-     *  STEP 1  —  Generate presentation content via AI, then create .pptx on backend
+     * STEP 1 — Generate presentation outline & detailed slide content via AI,
+     * then validate and prepare for preview & PPTX export.
      */
     fun generatePresentation(topic: String, slideCount: Int = 10) {
         if (topic.isBlank()) return
 
         isGenerating = true
-        generatedOutline = ""
-        pptFileUrl = ""
+        statusMessage = "Generating your presentation..."
+        slides = emptyList()
+        currentTopic = topic.trim()
+        selectedPreviewIndex = 0
         errorMessage = ""
         downloadComplete = false
         downloadedFileName = ""
+        exportedFileUri = null
 
         viewModelScope.launch {
             try {
                 val clampedCount = slideCount.coerceIn(4, 20)
 
                 val systemPrompt = buildString {
-                    append("You are a JSON API that outputs ONLY raw JSON  —  no markdown, no backticks, no explanation.\n")
+                    append("You are a JSON API that outputs ONLY raw JSON — no markdown, no backticks, no explanation.\n")
                     append("Create exactly $clampedCount slide objects for a PowerPoint about the user's topic.\n")
+                    append("Target Audience: $selectedAudience. Content Depth: $selectedDepth. Language: $selectedLanguage.\n")
                     append("Rules:\n")
                     append("- Output must be a JSON array: [{...},{...},...]\n")
-                    append("- Each object has exactly two keys: \"title\" (string) and \"bullets\" (array of 3-5 short strings).\n")
-                    append("- Slide 1 is the TITLE slide: title = presentation title, bullets = [\"subtitle text\"].\n")
+                    append("- Each object has keys: \"title\" (string) and \"bullets\" (array of 3-5 concise, informative strings).\n")
+                    append("- Slide 1 is the TITLE slide: title = presentation title, bullets = [\"concise subtitle\"].\n")
                     append("- Slide 2 is TABLE OF CONTENTS listing the upcoming slide titles as bullets.\n")
-                    append("- Slides 3 to ${clampedCount - 1} are CONTENT slides with informative bullet points.\n")
-                    append("- The last slide is THANK YOU: title = \"Thank You\", bullets = [\"Questions & Discussion\"].\n")
-                    append("- Keep each bullet under 80 characters. Be specific and informative.\n")
+                    append("- Slides 3 to ${clampedCount - 1} are CONTENT slides with specific, meaningful points.\n")
+                    append("- The last slide is CONCLUSION / THANK YOU: title = \"Conclusion & Key Takeaways\", bullets = [3 key takeaways].\n")
+                    append("- Keep each bullet under 90 characters. Never invent fake statistics.\n")
                     append("- Start your response with [ and end with ]. Nothing else.")
                 }
 
+                statusMessage = "Preparing your slides..."
                 val aiResponse = AIService.generate(
                     prompt = "Presentation topic: $topic",
                     systemPrompt = systemPrompt
@@ -79,20 +114,16 @@ class PPTGeneratorViewModel : ViewModel() {
 
                 Log.d("PPTGenerator", "AI raw response (first 500): ${aiResponse.take(500)}")
 
-                // Parse the AI response into structured slides
-                val slides = parseSlides(aiResponse, topic, clampedCount)
+                val parsed = parseSlides(aiResponse, topic, clampedCount)
+                val richSlides = enrichAndValidateSlides(parsed, topic, clampedCount)
 
-                Log.d("PPTGenerator", "Parsed ${slides.size} slides")
-
-                // Build a human-readable outline for display
-                generatedOutline = buildOutlineText(slides)
-
-                // Send slides to backend to create the .pptx file
-                pptFileUrl = createPPTOnBackend(topic, slides)
-
+                slides = richSlides
+                statusMessage = "Your presentation is ready!"
+                Log.d("PPTGenerator", "Prepared ${richSlides.size} validated slides")
             } catch (e: Exception) {
                 Log.e("PPTGenerator", "Error generating presentation", e)
-                errorMessage = e.localizedMessage ?: "Failed to generate presentation."
+                statusMessage = ""
+                errorMessage = "Unable to generate presentation. Please try again."
             } finally {
                 isGenerating = false
             }
@@ -100,51 +131,118 @@ class PPTGeneratorViewModel : ViewModel() {
     }
 
     /**
-     * Robust JSON parsing with multiple fallback strategies.
+     * Regenerates a single slide at [index] using AI.
+     */
+    fun regenerateSingleSlide(index: Int) {
+        val current = slides.getOrNull(index) ?: return
+        isGenerating = true
+        statusMessage = "Regenerating slide ${index + 1}..."
+        errorMessage = ""
+
+        viewModelScope.launch {
+            try {
+                val prompt = "Regenerate slide ${index + 1} for presentation '$currentTopic' (current title: '${current.title}'). " +
+                    "Audience: $selectedAudience, Depth: $selectedDepth, Language: $selectedLanguage. " +
+                    "Return ONLY a JSON array with 1 object: [{\"title\":\"...\",\"bullets\":[\"...\",\"...\",\"...\"]}]"
+                val aiResponse = AIService.generate(prompt = prompt, systemPrompt = "Output ONLY raw JSON array.")
+                val parsed = parseSlides(aiResponse, current.title, 1)
+                val replacement = parsed.firstOrNull() ?: PPTSlide(current.title, current.bullets)
+                val updated = slides.toMutableList()
+                updated[index] = current.copy(
+                    title = replacement.title,
+                    bullets = replacement.bullets
+                )
+                slides = updated
+                statusMessage = "Slide ${index + 1} updated!"
+            } catch (e: Exception) {
+                Log.e("PPTGenerator", "Error regenerating slide $index", e)
+                errorMessage = "Unable to regenerate slide. Please try again."
+            } finally {
+                isGenerating = false
+            }
+        }
+    }
+
+    fun updateSlide(index: Int, newTitle: String, newBullets: List<String>) {
+        if (index !in slides.indices) return
+        val updated = slides.toMutableList()
+        updated[index] = updated[index].copy(
+            title = newTitle.ifBlank { updated[index].title },
+            bullets = newBullets.filter { it.isNotBlank() }.ifEmpty { updated[index].bullets }
+        )
+        slides = updated
+        downloadComplete = false
+    }
+
+    fun moveSlideUp(index: Int) {
+        if (index <= 0 || index >= slides.size) return
+        val updated = slides.toMutableList()
+        val item = updated.removeAt(index)
+        updated.add(index - 1, item)
+        slides = updated
+        selectedPreviewIndex = index - 1
+        downloadComplete = false
+    }
+
+    fun moveSlideDown(index: Int) {
+        if (index < 0 || index >= slides.size - 1) return
+        val updated = slides.toMutableList()
+        val item = updated.removeAt(index)
+        updated.add(index + 1, item)
+        slides = updated
+        selectedPreviewIndex = index + 1
+        downloadComplete = false
+    }
+
+    /**
+     * Robust JSON parsing WITHOUT anonymous TypeToken<T> subclasses
+     * (prevents R8 ClassCastException: Class cannot be cast to ParameterizedType).
      */
     private fun parseSlides(aiResponse: String, topic: String, targetCount: Int): List<PPTSlide> {
         val gson = Gson()
-        val type = object : TypeToken<List<PPTSlide>>() {}.type
+        val listType = TypeToken.getParameterized(List::class.java, PPTSlide::class.java).type
 
-        // Strategy 1: Strip code fences and try direct parse
         val cleaned = aiResponse
             .replace(Regex("```json\\s*", RegexOption.IGNORE_CASE), "")
             .replace(Regex("```\\s*"), "")
             .trim()
 
+        // Strategy 1: Direct parse
         try {
-            val slides: List<PPTSlide> = gson.fromJson(cleaned, type)
-            if (slides.isNotEmpty() && slides.all { it.title.isNotBlank() && it.bullets.isNotEmpty() }) {
-                Log.d("PPTGenerator", "Strategy 1 succeeded: direct parse")
-                return slides
+            val parsed: List<PPTSlide>? = gson.fromJson(cleaned, listType)
+            if (!parsed.isNullOrEmpty() && parsed.all { !it.title.isNullOrBlank() && !it.bullets.isNullOrEmpty() }) {
+                return parsed
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            Log.w("PPTGenerator", "Strategy 1 failed: ${e.message}")
+        }
 
-        // Strategy 2: Find the outermost [ ... ] bracket pair
+        // Strategy 2: Extract outermost [ ... ]
         try {
             val firstBracket = cleaned.indexOf('[')
             val lastBracket = cleaned.lastIndexOf(']')
             if (firstBracket >= 0 && lastBracket > firstBracket) {
                 val jsonSubstring = cleaned.substring(firstBracket, lastBracket + 1)
-                val slides: List<PPTSlide> = gson.fromJson(jsonSubstring, type)
-                if (slides.isNotEmpty() && slides.all { it.title.isNotBlank() }) {
-                    Log.d("PPTGenerator", "Strategy 2 succeeded: bracket extraction")
-                    return slides
+                val parsed: List<PPTSlide>? = gson.fromJson(jsonSubstring, listType)
+                if (!parsed.isNullOrEmpty() && parsed.all { !it.title.isNullOrBlank() }) {
+                    return parsed
                 }
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            Log.w("PPTGenerator", "Strategy 2 failed: ${e.message}")
+        }
 
-        // Strategy 3: Use Gson JsonArray for resilient element-by-element parsing
+        // Strategy 3: Element-by-element JsonArray
         try {
             val firstBracket = cleaned.indexOf('[')
             val lastBracket = cleaned.lastIndexOf(']')
             if (firstBracket >= 0 && lastBracket > firstBracket) {
                 val jsonSubstring = cleaned.substring(firstBracket, lastBracket + 1)
                 val jsonArray = gson.fromJson(jsonSubstring, JsonArray::class.java)
-                val slides = mutableListOf<PPTSlide>()
+                val result = mutableListOf<PPTSlide>()
                 for (i in 0 until jsonArray.size()) {
                     val obj = jsonArray.get(i).asJsonObject
-                    val title = obj.get("title")?.asString ?: continue
+                    val title = obj.get("title")?.asString?.trim() ?: continue
                     val bulletsArr = obj.getAsJsonArray("bullets") ?: continue
                     val bullets = mutableListOf<String>()
                     for (j in 0 until bulletsArr.size()) {
@@ -152,29 +250,23 @@ class PPTGeneratorViewModel : ViewModel() {
                         if (!text.isNullOrBlank()) bullets.add(text)
                     }
                     if (title.isNotBlank() && bullets.isNotEmpty()) {
-                        slides.add(PPTSlide(title.trim(), bullets))
+                        result.add(PPTSlide(title, bullets))
                     }
                 }
-                if (slides.isNotEmpty()) {
-                    Log.d("PPTGenerator", "Strategy 3 succeeded: JsonArray element-by-element")
-                    return slides
-                }
+                if (result.isNotEmpty()) return result
             }
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            Log.w("PPTGenerator", "Strategy 3 failed: ${e.message}")
+        }
 
-        // Strategy 4: AI gave text instead of JSON  —  build slides from text
-        Log.w("PPTGenerator", "All JSON strategies failed, building from text response")
+        // Strategy 4: Text fallback
         return buildSlidesFromText(aiResponse, topic, targetCount)
     }
 
-    /**
-     * If the AI returned text instead of JSON, parse headings/bullets from it.
-     */
     private fun buildSlidesFromText(text: String, topic: String, targetCount: Int): List<PPTSlide> {
-        val slides = mutableListOf<PPTSlide>()
-        slides.add(PPTSlide(topic, listOf("AI-Generated Presentation by AI ZAYA")))
+        val result = mutableListOf<PPTSlide>()
+        result.add(PPTSlide(topic, listOf("AI-Generated Presentation by AI ZAYA")))
 
-        // Try to split by numbered patterns like "Slide 1:", "1.", "##" etc.
         val sections = text.split(Regex("(?m)^(?:#{1,3}\\s+|Slide\\s*\\d+[:\\-]?\\s*|\\d+\\.\\s+)"))
             .map { it.trim() }
             .filter { it.isNotBlank() }
@@ -182,128 +274,203 @@ class PPTGeneratorViewModel : ViewModel() {
         for (section in sections) {
             val lines = section.lines().map { it.trim() }.filter { it.isNotBlank() }
             if (lines.isEmpty()) continue
-
-            val title = lines.first()
-                .replace(Regex("^[\\-\\* • ]+\\s*"), "")
-                .replace(Regex("^\\*\\*(.+?)\\*\\*$"), "$1")
-                .trim()
-
-            val bullets = lines.drop(1)
-                .map { it.replace(Regex("^[\\-\\* • \\d.]+\\s*"), "").trim() }
-                .filter { it.isNotBlank() && it.length > 2 }
-                .take(5)
-
+            val title = lines.first().replace(Regex("^[\\-\\*•]+\\s*"), "").replace(Regex("^\\*\\*(.+?)\\*\\*$"), "$1").trim()
+            val bullets = lines.drop(1).map { it.replace(Regex("^[\\-\\*•\\d.]+\\s*"), "").trim() }.filter { it.length > 2 }.take(5)
             if (title.isNotBlank() && title.length < 200) {
-                slides.add(PPTSlide(title, if (bullets.isEmpty()) listOf("Key point about $title") else bullets))
+                result.add(PPTSlide(title, if (bullets.isEmpty()) listOf("Key insights on $title") else bullets))
             }
-
-            if (slides.size >= targetCount - 1) break
+            if (result.size >= targetCount - 1) break
         }
 
-        // If we got very few, add generic content
-        if (slides.size < 3) {
-            slides.add(PPTSlide("Overview", listOf(
-                "Introduction to $topic",
-                "Key concepts and definitions",
-                "Important aspects to understand"
-            )))
-            slides.add(PPTSlide("Key Points", listOf(
-                "Main takeaway from $topic",
-                "Supporting details and evidence",
-                "Practical applications"
-            )))
-            slides.add(PPTSlide("Conclusion", listOf(
-                "Summary of key findings",
-                "Future directions",
-                "Recommendations"
-            )))
+        while (result.size < targetCount - 1) {
+            val idx = result.size
+            result.add(PPTSlide("$topic — Part $idx", listOf("Core concepts and principles", "Practical applications", "Key considerations")))
         }
-
-        slides.add(PPTSlide("Thank You", listOf("Questions & Discussion")))
-        return slides
-    }
-
-    private fun buildOutlineText(slides: List<PPTSlide>): String {
-        return slides.mapIndexed { index, slide ->
-            val header = "**Slide ${index + 1}: ${slide.title}**"
-            val bullets = slide.bullets.joinToString("\n") { "   •  $it" }
-            "$header\n$bullets"
-        }.joinToString("\n\n")
+        result.add(PPTSlide("Conclusion & Thank You", listOf("Summary of key insights", "Questions & Discussion")))
+        return result
     }
 
     /**
-     * Calls the backend /api/ppt-create endpoint.
-     * Returns the downloadable .pptx file URL.
+     * Mandatory Quality Assurance & Intelligent Layout Assignment.
      */
-    private suspend fun createPPTOnBackend(topic: String, slides: List<PPTSlide>): String {
-        val response = RetrofitClient.backendApi.createPPT(
-            PPTCreateRequest(topic = topic, slides = slides)
+    private fun enrichAndValidateSlides(
+        raw: List<PPTSlide>,
+        topic: String,
+        targetCount: Int
+    ): List<RichSlide> {
+        val contentLayouts = listOf(
+            SlideLayoutType.SPLIT_CONTENT,
+            SlideLayoutType.TWO_COLUMN,
+            SlideLayoutType.THREE_COLUMN_CARDS,
+            SlideLayoutType.KPI_STATS,
+            SlideLayoutType.TIMELINE,
+            SlideLayoutType.COMPARISON
         )
 
-        if (response.error != null) {
-            throw Exception(response.error)
-        }
+        val seenTitles = mutableSetOf<String>()
+        val result = raw.mapIndexed { index, slide ->
+            var cleanTitle = slide.title.trim().ifBlank { "Slide ${index + 1}: $topic" }
+            if (!seenTitles.add(cleanTitle.lowercase())) {
+                cleanTitle = "$cleanTitle (${index + 1})"
+                seenTitles.add(cleanTitle.lowercase())
+            }
+            val cleanBullets = slide.bullets.map { it.trim() }.filter { it.isNotBlank() }
+                .ifEmpty { listOf("Key insights regarding $cleanTitle") }
 
-        return response.fileUrl
-            ?: throw Exception("No file URL returned from server.")
+            val layout = when (index) {
+                0 -> SlideLayoutType.HERO_TITLE
+                1 -> SlideLayoutType.TABLE_OF_CONTENTS
+                raw.lastIndex -> SlideLayoutType.CONCLUSION
+                else -> contentLayouts[(index - 2) % contentLayouts.size]
+            }
+
+            RichSlide(
+                title = cleanTitle,
+                subtitle = if (index == 0) cleanBullets.firstOrNull() ?: "" else "",
+                bullets = cleanBullets,
+                layout = layout,
+                speakerNotes = if (includeSpeakerNotes) "Discuss: ${cleanBullets.joinToString("; ")}" else ""
+            )
+        }.toMutableList()
+
+        while (result.size < targetCount) {
+            val insertIdx = (result.size - 1).coerceAtLeast(1)
+            result.add(
+                insertIdx,
+                RichSlide(
+                    title = "$topic — Key Perspective ${result.size}",
+                    bullets = listOf("Core concept overview", "Real-world impact", "Strategic takeaway"),
+                    layout = contentLayouts[insertIdx % contentLayouts.size]
+                )
+            )
+        }
+        return result.take(targetCount)
     }
 
     /**
-     *  STEP 2  —  Download the generated .pptx file to Downloads/AI_ZAYA/
+     * STEP 2 — Export validated slides to a real, editable .pptx file in Downloads/AI_ZAYA/
      */
-    fun downloadPPT(context: Context) {
-        if (pptFileUrl.isBlank()) {
-            errorMessage = "No file URL available. Generate a presentation first."
+    fun exportAndDownloadPPTX(context: Context) {
+        if (slides.isEmpty()) {
+            errorMessage = "Generate a presentation first."
             return
         }
 
         isDownloading = true
-        downloadProgress = 0f
+        downloadProgress = 0.2f
         downloadComplete = false
         errorMessage = ""
 
-        val timestamp = System.currentTimeMillis()
-        val fileName = "presentation_$timestamp.pptx"
-        downloadedFileName = fileName
+        viewModelScope.launch {
+            try {
+                val safeTopic = currentTopic.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(30).ifBlank { "presentation" }
+                val fileName = "${safeTopic}_${System.currentTimeMillis()}.pptx"
 
-        FileDownloadHelper.downloadFile(
-            context = context,
-            fileUrl = pptFileUrl,
-            fileName = fileName
-        ) { _, success ->
-            isDownloading = false
-            downloadProgress = if (success) 1f else 0f
-            downloadComplete = success
-            if (!success) {
-                errorMessage = "Download failed. Please check your internet connection and try again."
+                val pptxBytes = withContext(Dispatchers.Default) {
+                    ByteArrayOutputStream().use { baos ->
+                        PptxBuilder.buildPptx(baos, currentTopic, slides, selectedTheme)
+                        baos.toByteArray()
+                    }
+                }
+
+                downloadProgress = 0.7f
+
+                val savedUri = withContext(Dispatchers.IO) {
+                    savePptxToDownloads(context, fileName, pptxBytes)
+                }
+
+                downloadedFileName = fileName
+                exportedFileUri = savedUri
+                downloadProgress = 1f
+                downloadComplete = true
+                statusMessage = "Saved to Downloads/AI_ZAYA/$fileName"
+                Toast.makeText(context, "Presentation saved: $fileName", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Log.e("PPTGenerator", "Error exporting PPTX", e)
+                downloadProgress = 0f
+                downloadComplete = false
+                errorMessage = "Unable to save presentation. Please try again."
+            } finally {
+                isDownloading = false
             }
         }
     }
 
-    /**
-     *  STEP 3  —  Open the downloaded file with an external viewer
-     */
+    private fun savePptxToDownloads(context: Context, fileName: String, bytes: ByteArray): Uri {
+        val mimeType = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val values = ContentValues().apply {
+                put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/AI_ZAYA")
+                put(MediaStore.Downloads.IS_PENDING, 1)
+            }
+            val resolver = context.contentResolver
+            val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                ?: throw IllegalStateException("MediaStore insert failed")
+            resolver.openOutputStream(uri)?.use { it.write(bytes) }
+            values.clear()
+            values.put(MediaStore.Downloads.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            return uri
+        } else {
+            val dir = File(
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+                "AI_ZAYA"
+            )
+            if (!dir.exists()) dir.mkdirs()
+            val file = File(dir, fileName)
+            FileOutputStream(file).use { it.write(bytes) }
+            return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        }
+    }
+
     fun openDownloadedFile(context: Context) {
-        if (downloadedFileName.isBlank()) {
-            errorMessage = "No downloaded file to open."
+        val uri = exportedFileUri
+        if (uri == null) {
+            errorMessage = "Please save the presentation first."
             return
         }
-        FileDownloadHelper.openDownloadedFile(context, downloadedFileName)
+        try {
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, "application/vnd.openxmlformats-officedocument.presentationml.presentation")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(Intent.createChooser(intent, "Open Presentation"))
+        } catch (e: Exception) {
+            Log.e("PPTGenerator", "No app found to open PPTX", e)
+            Toast.makeText(context, "Install Microsoft PowerPoint or Google Slides to open .pptx files.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    fun shareDownloadedFile(context: Context) {
+        val uri = exportedFileUri
+        if (uri == null) {
+            errorMessage = "Please save the presentation first."
+            return
+        }
+        try {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            context.startActivity(Intent.createChooser(intent, "Share Presentation"))
+        } catch (e: Exception) {
+            Log.e("PPTGenerator", "Error sharing PPTX", e)
+            Toast.makeText(context, "Unable to share presentation.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     fun clear() {
-        generatedOutline = ""
-        pptFileUrl = ""
+        slides = emptyList()
+        currentTopic = ""
+        statusMessage = ""
         errorMessage = ""
         isDownloading = false
         downloadComplete = false
         downloadedFileName = ""
+        exportedFileUri = null
         downloadProgress = 0f
     }
 }
-
-
-
-
-
-

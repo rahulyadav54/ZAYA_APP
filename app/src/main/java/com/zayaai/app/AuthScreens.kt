@@ -346,7 +346,7 @@ fun AuthCapsuleButton(
  * Continue with Google Button (Official Google 'G' icon + Crisp Surface)
  */
 @Composable
-fun GoogleSignInButton(
+fun GitHubSignInButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -357,10 +357,10 @@ fun GoogleSignInButton(
         onClick = { if (enabled && !isLoading) onClick() },
         enabled = enabled && !isLoading,
         shape = RoundedCornerShape(12.dp),
-        color = if (isDark) Color(0xFF1A162B) else Color.White,
+        color = if (isDark) Color(0xFF1F242D) else Color(0xFF24292F),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isDark) Color(0xFF322A4E) else Color(0xFFE2E8F0)
+            if (isDark) Color(0xFF30363D) else Color(0xFF24292F)
         ),
         shadowElevation = 0.5.dp,
         modifier = modifier
@@ -375,32 +375,32 @@ fun GoogleSignInButton(
             if (isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
-                    color = Color(0xFF7C3AED),
+                    color = Color.White,
                     strokeWidth = 2.dp
                 )
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "Signing in with Google...",
+                    text = "Connecting to GitHub...",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp
                     ),
-                    color = if (isDark) Color.White else Color(0xFF1E293B)
+                    color = Color.White
                 )
             } else {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_google_g),
-                    contentDescription = "Google Logo",
-                    modifier = Modifier.size(20.dp)
+                    painter = painterResource(id = R.drawable.ic_github_octocat),
+                    contentDescription = "GitHub Logo",
+                    modifier = Modifier.size(24.dp)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Text(
-                    text = "Continue with Google",
+                    text = "Continue with GitHub",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp
                     ),
-                    color = if (isDark) Color.White else Color(0xFF1E293B)
+                    color = Color.White
                 )
             }
         }
@@ -428,72 +428,6 @@ fun LoginScreen(
 
     val emailFocus = remember { FocusRequester() }
     val passwordFocus = remember { FocusRequester() }
-
-    // Official Google Sign-In Activity Launcher
-    val googleSignInLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val data = result.data
-        if (data != null) {
-            val task = GoogleSignIn.getSignedInAccountFromIntent(data)
-            try {
-                val account = task.getResult(ApiException::class.java)
-                if (account != null) {
-                    authViewModel.signInWithGoogle(account) { loginResult ->
-                        loginResult.onSuccess { role ->
-                            Toast.makeText(context, "Welcome back, ${account.displayName ?: "User"}!", Toast.LENGTH_SHORT).show()
-                            onLoginSuccess(role)
-                        }.onFailure {
-                            Toast.makeText(context, "Google Sign-In failed: ${it.localizedMessage}", Toast.LENGTH_LONG).show()
-                        }
-                    }
-                } else {
-                    Toast.makeText(context, "No Google account selected", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: ApiException) {
-                when (e.statusCode) {
-                    10, 12500 -> { // DEVELOPER_ERROR / CONFIG_ERROR
-                        android.util.Log.e("AuthScreens", "Google Sign-In configuration error (${e.statusCode}): ${e.message}")
-                        showUnavailableDialog = true
-                    }
-                    12501 -> { // SIGN_IN_CANCELLED by user
-                        Toast.makeText(context, "Google Sign-In cancelled", Toast.LENGTH_SHORT).show()
-                    }
-                    7 -> { // NETWORK_ERROR
-                        Toast.makeText(context, "Network error. Please check your internet connection.", Toast.LENGTH_LONG).show()
-                    }
-                    else -> {
-                        android.util.Log.e("AuthScreens", "Google Sign-In error (${e.statusCode}): ${e.message}")
-                        Toast.makeText(context, "Google Sign-In (${e.statusCode}): ${e.localizedMessage ?: "Please try again"}", Toast.LENGTH_LONG).show()
-                    }
-                }
-            } catch (e: Exception) {
-                android.util.Log.e("AuthScreens", "Google Sign-In exception: ${e.message}")
-                Toast.makeText(context, "Google Sign-In error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-            }
-        } else {
-            Toast.makeText(context, "Google Sign-In cancelled", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    if (showUnavailableDialog) {
-        GoogleSignInUnavailableDialog(
-            onDismiss = { showUnavailableDialog = false },
-            onTryAgain = {
-                if (!authViewModel.isLoading) {
-                    try {
-                        val intent = authViewModel.getGoogleSignInIntent()
-                        googleSignInLauncher.launch(intent)
-                    } catch (ex: Exception) {
-                        Toast.makeText(context, "Google Sign-In: ${ex.localizedMessage}", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            },
-            onUseEmailLogin = {
-                emailFocus.requestFocus()
-            }
-        )
-    }
 
     Box(
         modifier = Modifier
@@ -620,8 +554,9 @@ fun LoginScreen(
 
             // Primary Button: "Sign In →"
             AuthCapsuleButton(
-                text = "Sign In →",
-                isLoading = authViewModel.isLoading,
+                text = if (authViewModel.isEmailLoading) "Signing in..." else "Sign In →",
+                isLoading = authViewModel.isEmailLoading,
+                enabled = !authViewModel.isLoading,
                 onClick = {
                     focusManager.clearFocus()
                     if (email.isBlank() || password.isBlank()) {
@@ -666,19 +601,23 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(22.dp))
 
-            // Google Sign-In Button
-            GoogleSignInButton(
+            // GitHub Sign-In Button
+            GitHubSignInButton(
                 onClick = {
-                    if (authViewModel.isLoading) return@GoogleSignInButton
-                    try {
-                        val intent = authViewModel.getGoogleSignInIntent()
-                        googleSignInLauncher.launch(intent)
-                    } catch (e: Exception) {
-                        Toast.makeText(context, "Google Sign-In: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                    if (authViewModel.isLoading) return@GitHubSignInButton
+                    val activity = context as? android.app.Activity
+                    if (activity != null) {
+                        authViewModel.signInWithGitHub(activity) { result ->
+                            result.onSuccess { role ->
+                                onLoginSuccess(role)
+                            }.onFailure {
+                                Toast.makeText(context, "GitHub Sign-In failed: ${it.localizedMessage}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
                     }
                 },
                 enabled = !authViewModel.isLoading,
-                isLoading = authViewModel.isLoading
+                isLoading = authViewModel.isGitHubLoading
             )
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -746,72 +685,6 @@ fun RegistrationScreen(
     val emailFocus = remember { FocusRequester() }
     val passwordFocus = remember { FocusRequester() }
     val confirmPasswordFocus = remember { FocusRequester() }
-
-    // Google Sign-In Launcher for Registration as well
-    val googleSignInLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val data = result.data
-        if (data != null) {
-            val task = GoogleSignIn.getSignedInAccountFromIntent(data)
-            try {
-                val account = task.getResult(ApiException::class.java)
-                if (account != null) {
-                    authViewModel.signInWithGoogle(account) { loginResult ->
-                        loginResult.onSuccess {
-                            Toast.makeText(context, "Welcome, ${account.displayName ?: "User"}!", Toast.LENGTH_SHORT).show()
-                            onRegisterSuccess()
-                        }.onFailure {
-                            Toast.makeText(context, "Google Sign-In failed: ${it.localizedMessage}", Toast.LENGTH_LONG).show()
-                        }
-                    }
-                } else {
-                    Toast.makeText(context, "No Google account selected", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: ApiException) {
-                when (e.statusCode) {
-                    10, 12500 -> { // DEVELOPER_ERROR / CONFIG_ERROR
-                        android.util.Log.e("AuthScreens", "Google Sign-In configuration error (${e.statusCode}): ${e.message}")
-                        showUnavailableDialog = true
-                    }
-                    12501 -> { // SIGN_IN_CANCELLED by user
-                        Toast.makeText(context, "Google Sign-In cancelled", Toast.LENGTH_SHORT).show()
-                    }
-                    7 -> { // NETWORK_ERROR
-                        Toast.makeText(context, "Network error. Please check your internet connection.", Toast.LENGTH_LONG).show()
-                    }
-                    else -> {
-                        android.util.Log.e("AuthScreens", "Google Sign-In error (${e.statusCode}): ${e.message}")
-                        Toast.makeText(context, "Google Sign-In (${e.statusCode}): ${e.localizedMessage ?: "Please try again"}", Toast.LENGTH_LONG).show()
-                    }
-                }
-            } catch (e: Exception) {
-                android.util.Log.e("AuthScreens", "Google Sign-In exception: ${e.message}")
-                Toast.makeText(context, "Google Sign-In error: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-            }
-        } else {
-            Toast.makeText(context, "Google Sign-In cancelled", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    if (showUnavailableDialog) {
-        GoogleSignInUnavailableDialog(
-            onDismiss = { showUnavailableDialog = false },
-            onTryAgain = {
-                if (!authViewModel.isLoading) {
-                    try {
-                        val intent = authViewModel.getGoogleSignInIntent()
-                        googleSignInLauncher.launch(intent)
-                    } catch (ex: Exception) {
-                        Toast.makeText(context, "Google Sign-In: ${ex.localizedMessage}", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            },
-            onUseEmailLogin = {
-                nameFocus.requestFocus()
-            }
-        )
-    }
 
     // Password criteria evaluation
     val hasMinLength = password.length >= 8
@@ -1104,19 +977,23 @@ fun RegistrationScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Google Sign-In Button on Registration
-            GoogleSignInButton(
+            // GitHub Sign-In Button on Registration
+            GitHubSignInButton(
                 onClick = {
-                    if (authViewModel.isLoading) return@GoogleSignInButton
-                    try {
-                        val intent = authViewModel.getGoogleSignInIntent()
-                        googleSignInLauncher.launch(intent)
-                    } catch (e: Exception) {
-                        Toast.makeText(context, "Google Sign-In: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+                    if (authViewModel.isLoading) return@GitHubSignInButton
+                    val activity = context as? android.app.Activity
+                    if (activity != null) {
+                        authViewModel.signInWithGitHub(activity) { result ->
+                            result.onSuccess {
+                                onRegisterSuccess()
+                            }.onFailure {
+                                Toast.makeText(context, "GitHub Sign-In failed: ${it.localizedMessage}", Toast.LENGTH_SHORT).show()
+                            }
+                        }
                     }
                 },
                 enabled = !authViewModel.isLoading,
-                isLoading = authViewModel.isLoading
+                isLoading = authViewModel.isGitHubLoading
             )
 
             Spacer(modifier = Modifier.height(24.dp))

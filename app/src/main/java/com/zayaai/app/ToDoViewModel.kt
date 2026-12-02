@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
@@ -20,9 +20,18 @@ class ToDoViewModel(private val repository: AiZayaRepository) : ViewModel() {
     val tasks: StateFlow<List<TaskEntity>> = repository.allTasks
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun addTask(task: String) {
+    fun addTask(task: String, context: android.content.Context? = null) {
         viewModelScope.launch {
             repository.insertTask(TaskEntity(task = task))
+            context?.let {
+                com.zayaai.app.events.EventsNotificationHelper.showNotification(
+                    context = it,
+                    notificationId = ("todo_${task}_${System.currentTimeMillis()}").hashCode(),
+                    title = "Task Remaining To Do",
+                    message = "Reminder: \"$task\" is pending in your To-Do list.",
+                    subText = "AI ZAYA Tasks"
+                )
+            }
         }
     }
 

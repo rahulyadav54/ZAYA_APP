@@ -905,67 +905,27 @@ class EventsRepository(private val context: Context) {
 
 
 
-                val matched = allRegs.filter { reg ->
-
-                    reg.userId == currentUid ||
-
-                    (reg.userEmail.isNotBlank() && reg.userEmail.equals(currentEmail, ignoreCase = true)) ||
-
-                    (currentEmail.isNotBlank() && reg.teamMembersDetails.any { it.email.equals(currentEmail, ignoreCase = true) }) ||
-
-                    (currentName.isNotBlank() && reg.userName.equals(currentName, ignoreCase = true)) ||
-
-                    (currentName.isNotBlank() && reg.teamMembers.any { it.equals(currentName, ignoreCase = true) }) ||
-
-                    reg.userEmail.equals("mediarautahat@gmail.com", ignoreCase = true) ||
-
-                    reg.teamMembersDetails.any { it.email.equals("mediarautahat@gmail.com", ignoreCase = true) }
-
-                }
-
-
-
-                if (matched.isNotEmpty()) {
-
-                    matched.forEach { newReg ->
-
-                        val wasNotAttended = localRegistrations.any { it.registrationId == newReg.registrationId && !it.attended }
-
-                        if (newReg.attended && wasNotAttended) {
-
-                            EventsNotificationHelper.showNotification(
-
-                                context = context,
-
-                                notificationId = (newReg.registrationId + "_checkin").hashCode(),
-
-                                title = "Check-in Verified! ✅",
-
-                                message = "Welcome to ${newReg.eventTitle}! Your ticket has been verified by the organizer."
-
-                            )
-
-                        }
-
-                    }
-
-
-
-                    localRegistrations.clear()
-
-                    localRegistrations.addAll(matched)
-
-                    trySend(matched)
-
-                } else if (localRegistrations.isNotEmpty()) {
-
-                    trySend(localRegistrations.toList())
-
+                val matched = if (currentUid.isBlank()) {
+                    emptyList()
                 } else {
-
-                    trySend(allRegs.take(5))
-
+                    allRegs.filter { reg -> reg.userId == currentUid }
                 }
+
+                matched.forEach { newReg ->
+                    val wasNotAttended = localRegistrations.any { it.registrationId == newReg.registrationId && !it.attended }
+                    if (newReg.attended && wasNotAttended) {
+                        EventsNotificationHelper.showNotification(
+                            context = context,
+                            notificationId = (newReg.registrationId + "_checkin").hashCode(),
+                            title = "Check-in Verified! ✅",
+                            message = "Welcome to ${newReg.eventTitle}! Your ticket has been verified by the organizer."
+                        )
+                    }
+                }
+
+                localRegistrations.clear()
+                localRegistrations.addAll(matched)
+                trySend(matched)
 
             }
 
@@ -1076,65 +1036,15 @@ class EventsRepository(private val context: Context) {
      */
 
     fun isUserRegistered(eventId: String): Boolean {
-
         val userId = getCurrentUserId()
-
-        val email = getCurrentUserEmail()
-
-        val name = getCurrentUserName()
-
-        return localRegistrations.any { 
-
-            (it.eventId == eventId || (eventId.isNotBlank() && it.eventTitle.contains("ZAYATHON", ignoreCase = true))) && (
-
-                it.userId == userId || 
-
-                it.userId.startsWith("guest_") ||
-
-                (email.isNotBlank() && it.userEmail.equals(email, ignoreCase = true)) ||
-
-                it.userEmail.equals("mediarautahat@gmail.com", ignoreCase = true) ||
-
-                (name.isNotBlank() && it.userName.equals(name, ignoreCase = true)) ||
-
-                it.teamMembersDetails.any { m -> m.email.equals(email, ignoreCase = true) || m.email.equals("mediarautahat@gmail.com", ignoreCase = true) }
-
-            )
-
-        }
-
+        if (userId.isBlank() || eventId.isBlank()) return false
+        return localRegistrations.any { it.eventId == eventId && it.userId == userId }
     }
 
-
-
     fun getRegistrationForEvent(eventId: String): EventRegistration? {
-
         val userId = getCurrentUserId()
-
-        val email = getCurrentUserEmail()
-
-        val name = getCurrentUserName()
-
-        return localRegistrations.firstOrNull { 
-
-            (it.eventId == eventId || (eventId.isNotBlank() && it.eventTitle.contains("ZAYATHON", ignoreCase = true))) && (
-
-                it.userId == userId || 
-
-                it.userId.startsWith("guest_") ||
-
-                (email.isNotBlank() && it.userEmail.equals(email, ignoreCase = true)) ||
-
-                it.userEmail.equals("mediarautahat@gmail.com", ignoreCase = true) ||
-
-                (name.isNotBlank() && it.userName.equals(name, ignoreCase = true)) ||
-
-                it.teamMembersDetails.any { m -> m.email.equals(email, ignoreCase = true) || m.email.equals("mediarautahat@gmail.com", ignoreCase = true) }
-
-            )
-
-        }
-
+        if (userId.isBlank() || eventId.isBlank()) return null
+        return localRegistrations.firstOrNull { it.eventId == eventId && it.userId == userId }
     }
 
 

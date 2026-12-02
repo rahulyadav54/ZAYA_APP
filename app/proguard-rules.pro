@@ -48,3 +48,5 @@
 -dontwarn com.google.android.gms.ads.**
 -dontwarn com.google.ads.**
 -dontwarn com.google.android.ump.**
+
+-keep class * extends com.google.gson.reflect.TypeToken { *; }

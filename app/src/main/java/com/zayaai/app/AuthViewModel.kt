@@ -36,8 +36,9 @@ class AuthViewModel(
     var userRole by mutableStateOf<String?>(null)
         private set
 
-    var isLoading by mutableStateOf(false)
-        private set
+    var isEmailLoading by mutableStateOf(false)
+    var isGitHubLoading by mutableStateOf(false)
+    val isLoading: Boolean get() = isEmailLoading || isGitHubLoading
 
     var firestoreUserEmail by mutableStateOf<String?>(null)
         private set
@@ -175,7 +176,7 @@ class AuthViewModel(
     }
 
     fun login(email: String, pass: String, onResult: (Result<String>) -> Unit) {
-        isLoading = true
+        isEmailLoading = true
         viewModelScope.launch {
             val result = authRepository.login(email, pass)
             if (result.isSuccess) {
@@ -204,13 +205,13 @@ class AuthViewModel(
             } else {
                 onResult(Result.failure(result.exceptionOrNull() ?: Exception("Login failed")))
             }
-            isLoading = false
+            isEmailLoading = false
             sessionChecked = true
         }
     }
 
     fun register(name: String, email: String, pass: String, onResult: (Result<Unit>) -> Unit) {
-        isLoading = true
+        isEmailLoading = true
         viewModelScope.launch {
             val result = authRepository.register(name, email, pass)
             if (result.isSuccess) {
@@ -226,24 +227,22 @@ class AuthViewModel(
             } else {
                 onResult(Result.failure(result.exceptionOrNull() ?: Exception("Registration failed")))
             }
-            isLoading = false
+            isEmailLoading = false
             sessionChecked = true
         }
     }
 
-    fun getGoogleSignInIntent(): android.content.Intent = authRepository.getGoogleSignInIntent()
-
-    fun signInWithGoogle(account: com.google.android.gms.auth.api.signin.GoogleSignInAccount, onResult: (Result<String>) -> Unit) {
-        isLoading = true
+    fun signInWithGitHub(activity: android.app.Activity, onResult: (Result<String>) -> Unit) {
+        isGitHubLoading = true
         viewModelScope.launch {
-            val result = authRepository.signInWithGoogle(account)
+            val result = authRepository.signInWithGitHub(activity)
             if (result.isSuccess) {
                 val role = result.getOrNull() ?: "user"
                 userRole = role
                 val firebaseUser = authRepository.getCurrentUser()
                 currentUser = firebaseUser
-                val name = firebaseUser?.displayName ?: account.displayName ?: "User"
-                val email = firebaseUser?.email ?: account.email ?: ""
+                val name = firebaseUser?.displayName ?: "GitHub User"
+                val email = firebaseUser?.email ?: ""
                 firestoreUserName = name
                 firestoreUserEmail = email
 
@@ -260,7 +259,7 @@ class AuthViewModel(
             } else {
                 onResult(Result.failure(result.exceptionOrNull() ?: Exception("Google Sign-In failed")))
             }
-            isLoading = false
+            isEmailLoading = false
             sessionChecked = true
         }
     }
@@ -286,11 +285,11 @@ class AuthViewModel(
     }
 
     fun resetPassword(email: String, onResult: (Result<Unit>) -> Unit) {
-        isLoading = true
+        isEmailLoading = true
         viewModelScope.launch {
             val result = authRepository.resetPassword(email)
             onResult(result)
-            isLoading = false
+            isEmailLoading = false
         }
     }
 

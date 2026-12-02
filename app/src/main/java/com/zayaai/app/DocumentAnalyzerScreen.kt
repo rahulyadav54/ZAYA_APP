@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -76,9 +76,65 @@ fun DocumentAnalyzerScreen(viewModel: DocumentAnalyzerViewModel, paddingValues: 
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // ─── Upload Section ───
+        // ─── Hero Upload Panel ───
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, Color(0xFF7138E8).copy(alpha = 0.25f), RoundedCornerShape(18.dp)),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color(0xFF7138E8).copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CloudUpload,
+                        contentDescription = "Upload",
+                        tint = Color(0xFF7138E8),
+                        modifier = Modifier.size(30.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    "Upload your document",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    "Analyze PDFs, images and text with AI.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Button(
+                    onClick = { pdfLauncher.launch(arrayOf("application/pdf", "image/*", "text/plain")) },
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7138E8))
+                ) {
+                    Icon(Icons.Rounded.FolderOpen, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Choose File", color = Color.White, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // ─── Alternative Input Options ───
         Text(
-            "Upload Document",
+            "Or add content another way",
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onBackground
         )
@@ -91,28 +147,28 @@ fun DocumentAnalyzerScreen(viewModel: DocumentAnalyzerViewModel, paddingValues: 
             UploadCard(
                 icon = Icons.Rounded.PictureAsPdf,
                 label = "PDF",
-                color = Color(0xFFFF5252),
+                color = Color(0xFF7138E8),
                 modifier = Modifier.weight(1f),
                 onClick = { pdfLauncher.launch(arrayOf("application/pdf")) }
             )
             UploadCard(
                 icon = Icons.Rounded.Image,
                 label = "Image",
-                color = Color(0xFF6E72FC),
+                color = Color(0xFF8855F5),
                 modifier = Modifier.weight(1f),
                 onClick = { imageLauncher.launch(arrayOf("image/*")) }
             )
             UploadCard(
                 icon = Icons.Rounded.Description,
                 label = "Text",
-                color = Color(0xFF00E676),
+                color = Color(0xFF7138E8),
                 modifier = Modifier.weight(1f),
                 onClick = { textFileLauncher.launch(arrayOf("text/plain")) }
             )
             UploadCard(
                 icon = Icons.Rounded.ContentPaste,
                 label = "Paste",
-                color = Color(0xFFFFD600),
+                color = Color(0xFF8855F5),
                 modifier = Modifier.weight(1f),
                 onClick = { showPasteDialog = true }
             )

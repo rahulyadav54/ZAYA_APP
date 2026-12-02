@@ -508,6 +508,22 @@ Together, they drive the vision, development, and operations of ZAYA CODE HUB!""
         }
     }
 
+    fun renameConversation(conversationId: String, newTitle: String) {
+        val userId = auth.currentUser?.uid ?: return
+        val trimmed = newTitle.trim()
+        if (trimmed.isBlank()) return
+        if (currentConversationId == conversationId) {
+            currentConversationTitle = trimmed
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                db.collection("users").document(userId)
+                    .collection("conversations").document(conversationId)
+                    .update("title", trimmed)
+            } catch (_: Exception) {}
+        }
+    }
+
     fun clearChat() {
         stopGeneration()
         _messages.clear()

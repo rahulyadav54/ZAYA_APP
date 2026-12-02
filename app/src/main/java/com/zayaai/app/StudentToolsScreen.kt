@@ -39,9 +39,20 @@ fun StudentToolsScreen(
     onToolClick: (Screen) -> Unit
 ) {
     val isDark = LocalIsDarkTheme.current
+    var searchQuery by remember { mutableStateOf("") }
 
     val studentTools = remember {
         listOf(
+            StudentToolItem(Screen.HandwritingScanner, "Handwriting\nScanner", Screen.HandwritingScanner.icon, listOf(Color(0xFF7138E8), Color(0xFF8855F5))),
+            StudentToolItem(Screen.PredictiveAnalytics, "Predictive\nAnalytics", Screen.PredictiveAnalytics.icon, listOf(Color(0xFF7138E8), Color(0xFF6366F1))),
+            StudentToolItem(Screen.AIChat, "AI\nChat", Screen.AIChat.icon, listOf(Color(0xFF8B5CF6), Color(0xFF6D28D9))),
+            StudentToolItem(Screen.DocumentAnalyzer, "Document\nAnalyzer", Screen.DocumentAnalyzer.icon, listOf(Color(0xFF6366F1), Color(0xFF3B82F6))),
+            StudentToolItem(Screen.PPTGenerator, "PPT\nGenerator", Screen.PPTGenerator.icon, listOf(Color(0xFF7138E8), Color(0xFF3B82F6))),
+            StudentToolItem(Screen.CodeGenerator, "Code\nGenerator", Screen.CodeGenerator.icon, listOf(Color(0xFF38BDF8), Color(0xFF6366F1))),
+            StudentToolItem(Screen.TextWriter, "Text\nWriter", Screen.TextWriter.icon, listOf(Color(0xFFA855F7), Color(0xFFEC4899))),
+            StudentToolItem(Screen.QuizGenerator, "Quiz\nGenerator", Screen.QuizGenerator.icon, listOf(Color(0xFF8B5CF6), Color(0xFF7C3AED))),
+            StudentToolItem(Screen.PromptLibrary, "Prompt\nLibrary", Screen.PromptLibrary.icon, listOf(Color(0xFF7138E8), Color(0xFF6D28D9))),
+            StudentToolItem(Screen.Voice, "Voice\nAssistant", Screen.Voice.icon, listOf(Color(0xFF7138E8), Color(0xFF3B82F6))),
             StudentToolItem(Screen.Calculator, "Scientific\nCalculator", Screen.Calculator.icon, listOf(Color(0xFF38BDF8), Color(0xFF0284C7))),
             StudentToolItem(Screen.UnitConverter, "Unit\nConverter", Screen.UnitConverter.icon, listOf(Color(0xFF10B981), Color(0xFF059669))),
             StudentToolItem(Screen.WordCounter, "Word\nCounter", Screen.WordCounter.icon, listOf(Color(0xFF6366F1), Color(0xFF4F46E5))),
@@ -81,11 +92,29 @@ fun StudentToolsScreen(
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Academic tools to study, calculate, organize and revise.",
+            text = "All AI, academic and productivity tools in one place.",
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
             color = if (isDark) DarkTextSecondary else LightTextSecondary,
-            modifier = Modifier.padding(bottom = 18.dp)
+            modifier = Modifier.padding(bottom = 12.dp)
         )
+
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            placeholder = { Text("Search tools & apps...") },
+            leadingIcon = { Icon(Screen.DocumentAnalyzer.icon, contentDescription = null) },
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 14.dp)
+        )
+
+        val filteredTools = remember(searchQuery, studentTools) {
+            val q = searchQuery.trim().lowercase()
+            if (q.isEmpty()) studentTools
+            else studentTools.filter { it.title.replace("\n", " ").lowercase().contains(q) }
+        }
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(3),

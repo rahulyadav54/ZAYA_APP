@@ -50,6 +50,14 @@ fun ChatScreen(viewModel: ChatViewModel, paddingValues: PaddingValues) {
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     var messageToReport by remember { mutableStateOf<Message?>(null) }
+    var showHistorySheet by remember { mutableStateOf(false) }
+
+    if (showHistorySheet) {
+        ChatHistoryDialog(
+            viewModel = viewModel,
+            onDismiss = { showHistorySheet = false }
+        )
+    }
 
     if (messageToReport != null) {
         val msg = messageToReport!!
@@ -144,6 +152,7 @@ fun ChatScreen(viewModel: ChatViewModel, paddingValues: PaddingValues) {
             isSpeaking = isSpeaking,
             onStopSpeaking = { ttsManager.stop() },
             conversationTitle = viewModel.currentConversationTitle,
+            onOpenHistory = { showHistorySheet = true },
             onNewChat = {
                 pendingAttachmentUri = null
                 pendingAttachmentName = null
@@ -293,6 +302,7 @@ private fun ChatHeader(
     isSpeaking: Boolean,
     onStopSpeaking: () -> Unit,
     conversationTitle: String = "New Chat",
+    onOpenHistory: () -> Unit = {},
     onNewChat: () -> Unit = {}
 ) {
     val isDark = LocalIsDarkTheme.current
@@ -342,6 +352,11 @@ private fun ChatHeader(
             IconButton(onClick = onStopSpeaking) {
                 Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Stop speaking", tint = NeonCyan)
             }
+        }
+
+        // Chat History button
+        IconButton(onClick = onOpenHistory) {
+            Icon(Icons.Rounded.History, contentDescription = "Chat History", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         // New Chat button
@@ -1256,3 +1271,239 @@ private fun formatTimestamp(timestamp: Long): String {
     return sdf.format(java.util.Date(timestamp))
 }
 
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ChatHistoryDialog(
+    viewModel: ChatViewModel,
+    onDismiss: () -> Unit
+) {
+    var searchQuery by remember { mutableStateOf("") }
+    var renameTarget by remember { mutableStateOf<Conversation?>(null) }
+    var deleteTarget by remember { mutableStateOf<Conversation?>(null) }
+
+    val filtered = remember(viewModel.conversations.toList(), searchQuery) {
+        val q = searchQuery.trim().lowercase()
+        if (q.isEmpty()) viewModel.conversations.toList()
+        else viewModel.conversations.filter {
+            it.title.lowercase().contains(q) || it.lastMessage.lowercase().contains(q)
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.85f)
+                .padding(horizontal = 16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "YOUR CONVERSATIONS",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                TextButton(onClick = {
+                    viewModel.startNewChat()
+                    onDismiss()
+                }) {
+                    Icon(Icons.Rounded.AddComment, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("New Chat")
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text("Search conversations...") },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (filtered.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            Icons.Rounded.History,
+                            contentDescription = null,
+                            modifier = Modifier.size(48.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            "No conversations yet",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            "Start chatting with AI ZAYA to see your conversations here.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(modifier = Modifier.height(14.dp))
+                        Button(onClick = {
+                            viewModel.startNewChat()
+                            onDismiss()
+                        }) {
+                            Text("Start New Chat")
+                        }
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 24.dp)
+                ) {
+                    items(filtered, key = { it.id }) { conv ->
+                        var menuExpanded by remember { mutableStateOf(false) }
+                        val isCurrent = conv.id == viewModel.currentConversationId
+                        Card(
+                            onClick = {
+                                viewModel.loadConversation(conv.id)
+                                onDismiss()
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isCurrent)
+                                    NeonPurple.copy(alpha = 0.14f)
+                                else
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    Icons.Rounded.ChatBubbleOutline,
+                                    contentDescription = null,
+                                    tint = if (isCurrent) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = conv.title.ifBlank { "Conversation" },
+                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                    )
+                                    if (conv.lastMessage.isNotBlank()) {
+                                        Text(
+                                            text = conv.lastMessage,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                                Box {
+                                    IconButton(onClick = { menuExpanded = true }) {
+                                        Icon(Icons.Rounded.MoreVert, contentDescription = "Options")
+                                    }
+                                    DropdownMenu(
+                                        expanded = menuExpanded,
+                                        onDismissRequest = { menuExpanded = false }
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text("Open") },
+                                            onClick = {
+                                                menuExpanded = false
+                                                viewModel.loadConversation(conv.id)
+                                                onDismiss()
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Rename") },
+                                            onClick = {
+                                                menuExpanded = false
+                                                renameTarget = conv
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Delete", color = MaterialTheme.colorScheme.error) },
+                                            onClick = {
+                                                menuExpanded = false
+                                                deleteTarget = conv
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    renameTarget?.let { conv ->
+        var newTitle by remember(conv.id) { mutableStateOf(conv.title) }
+        AlertDialog(
+            onDismissRequest = { renameTarget = null },
+            title = { Text("Rename Conversation") },
+            text = {
+                OutlinedTextField(
+                    value = newTitle,
+                    onValueChange = { newTitle = it },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    viewModel.renameConversation(conv.id, newTitle)
+                    renameTarget = null
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { renameTarget = null }) { Text("Cancel") }
+            }
+        )
+    }
+
+    deleteTarget?.let { conv ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Delete Conversation?") },
+            text = { Text("This will permanently delete \"${conv.title}\" and its messages.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.deleteConversation(conv.id)
+                        deleteTarget = null
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleteTarget = null }) { Text("Cancel") }
+            }
+        )
+    }
+}

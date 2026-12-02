@@ -135,6 +135,7 @@ fun HomeScreen(
             RedesignToolItem("text_writer", "Text Writer", Icons.Rounded.EditNote, "AI Tools", listOf(Color(0xFFA855F7), Color(0xFFEC4899)), Screen.TextWriter.route),
             RedesignToolItem("quiz_gen", "Quiz Gen", Icons.Rounded.Quiz, "AI Tools", listOf(Color(0xFF8B5CF6), Color(0xFF7C3AED)), Screen.QuizGenerator.route),
             RedesignToolItem("doc_analyzer", "Doc Analyzer", Icons.Rounded.FindInPage, "AI Tools", listOf(Color(0xFF6366F1), Color(0xFF3B82F6)), Screen.DocumentAnalyzer.route),
+            RedesignToolItem("handwriting", "Handwriting", Icons.Rounded.Draw, "AI Tools", listOf(Color(0xFF7138E8), Color(0xFF8855F5)), Screen.HandwritingScanner.route),
 
             // Student Tools
             RedesignToolItem("calculator", "Scientific\nCalculator", Icons.Rounded.Calculate, "Student", listOf(Color(0xFF06B6D4), Color(0xFF3B82F6)), Screen.Calculator.route),

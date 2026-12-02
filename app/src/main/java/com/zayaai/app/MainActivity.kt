@@ -56,6 +56,20 @@ class MainActivity : FragmentActivity() {
             enableEdgeToEdge()
         } catch (_: Exception) {}
         super.onCreate(savedInstanceState)
+        com.zayaai.app.events.EventsNotificationHelper.initNotificationChannel(this)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(
+                    this,
+                    android.Manifest.permission.POST_NOTIFICATIONS
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                androidx.core.app.ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                    1001
+                )
+            }
+        }
         setContent {
             val context = LocalContext.current
 
@@ -318,13 +332,13 @@ fun MainScreenContent(
 ) {
     val isDark = LocalIsDarkTheme.current
 
-    // Bottom Navigation Tabs (Reference Mockup: Home, Tools, Chat, History, Profile)
+    // Bottom Navigation Tabs: Home, Tools, Voice (center), Chat, Profile
     val bottomTabs = remember {
         listOf(
             RedesignBottomTab("Home", Icons.Rounded.Home, Screen.Home.route),
             RedesignBottomTab("Tools", Icons.Rounded.GridView, Screen.StudentTools.route),
             RedesignBottomTab("Voice", Icons.Rounded.Mic, Screen.Voice.route, isCenterButton = true),
-            RedesignBottomTab("History", Icons.Rounded.History, Screen.History.route),
+            RedesignBottomTab("Chat", Icons.Rounded.ChatBubbleOutline, Screen.AIChat.route),
             RedesignBottomTab("Profile", Icons.Rounded.Person, Screen.Profile.route)
         )
     }
@@ -410,6 +424,7 @@ fun MainScreenContent(
                         "Code Gen" -> Screen.CodeGenerator.route
                         "Quiz Gen" -> Screen.QuizGenerator.route
                         "Doc Analyzer" -> Screen.DocumentAnalyzer.route
+                        "Handwriting" -> Screen.HandwritingScanner.route
                         "Student Tools" -> Screen.StudentTools.route
                         "Scientific Calculator" -> Screen.Calculator.route
                         "Unit Converter" -> Screen.UnitConverter.route
