@@ -44,7 +44,7 @@ private fun getPromptCategories(): List<PromptCategory> = listOf(
     PromptCategory(
         name = "Writing",
         icon = Icons.Rounded.Edit,
-        color = Color(0xFF7138E8),
+        color = Color(0xFFC65A32),
         prompts = listOf(
             PromptItem("Blog Post", "Write a detailed, engaging blog post about [TOPIC]. Include an attention-grabbing introduction, 3-5 key points with examples, and a compelling conclusion with a call to action.", "Generate a full blog post"),
             PromptItem("Email Draft", "Write a professional email to [RECIPIENT] regarding [SUBJECT]. The tone should be [formal/friendly/persuasive]. Include a clear subject line, greeting, body, and sign-off.", "Compose professional emails"),
@@ -57,7 +57,7 @@ private fun getPromptCategories(): List<PromptCategory> = listOf(
     PromptCategory(
         name = "Coding",
         icon = Icons.Rounded.Code,
-        color = Color(0xFF8855F5),
+        color = Color(0xFFE88A63),
         prompts = listOf(
             PromptItem("Debug Helper", "I have the following code that produces [ERROR]. Please identify the bug, explain why it occurs, and provide the corrected code with comments:\n\n[PASTE CODE HERE]", "Fix code errors quickly"),
             PromptItem("Code Review", "Review the following code for best practices, performance issues, security vulnerabilities, and readability. Provide specific suggestions for improvement:\n\n[PASTE CODE HERE]", "Get expert code review"),
@@ -83,7 +83,7 @@ private fun getPromptCategories(): List<PromptCategory> = listOf(
     PromptCategory(
         name = "Business",
         icon = Icons.Rounded.Business,
-        color = Color(0xFF7138E8),
+        color = Color(0xFFC65A32),
         prompts = listOf(
             PromptItem("Business Plan", "Create a lean business plan outline for [BUSINESS IDEA]. Include value proposition, target market, revenue model, key metrics, competitive advantage, and initial milestones.", "Quick business planning"),
             PromptItem("SWOT Analysis", "Perform a comprehensive SWOT analysis for [COMPANY/PRODUCT/IDEA]. Identify at least 5 items for each category (Strengths, Weaknesses, Opportunities, Threats) with explanations.", "Strategic analysis"),
@@ -96,7 +96,7 @@ private fun getPromptCategories(): List<PromptCategory> = listOf(
     PromptCategory(
         name = "Creative",
         icon = Icons.Rounded.Palette,
-        color = Color(0xFF8855F5),
+        color = Color(0xFFE88A63),
         prompts = listOf(
             PromptItem("Creative Concept", "Help me brainstorm a vivid visual concept and artistic theme for: [TOPIC]. Include color palette, mood, composition ideas, and creative direction.", "Visual & creative concepts"),
             PromptItem("Brainstorm Ideas", "Generate 20 creative and unique ideas for [PROJECT/TOPIC]. Think outside the box. For each idea, provide a brief description and potential impact. Rank them by feasibility.", "Creative brainstorming"),
@@ -109,7 +109,7 @@ private fun getPromptCategories(): List<PromptCategory> = listOf(
     PromptCategory(
         name = "Productivity",
         icon = Icons.Rounded.Speed,
-        color = Color(0xFFA78BFA),
+        color = Color(0xFFD5AD69),
         prompts = listOf(
             PromptItem("Weekly Planner", "Create a detailed weekly plan for someone who wants to [GOAL]. Include daily tasks, time blocks, priority levels, milestones, and balance between work and rest.", "Plan your week"),
             PromptItem("Meeting Agenda", "Create a structured meeting agenda for [MEETING TYPE] with [NUMBER] attendees. Include objectives, time allocations, discussion points, action items template, and follow-up plan.", "Organize meetings"),

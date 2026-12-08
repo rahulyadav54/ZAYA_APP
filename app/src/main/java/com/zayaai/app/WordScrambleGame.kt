@@ -259,7 +259,7 @@ fun WordScrambleScreen(paddingValues: PaddingValues) {
 
                         if (hint.isNotEmpty()) {
                             Spacer(modifier = Modifier.height(12.dp))
-                            Text("Hint: $hint", color = Color(0xFF448AFF), fontWeight = FontWeight.Medium)
+                            Text("Hint: $hint", color = Color(0xFFE88A63), fontWeight = FontWeight.Medium)
                         }
                     }
                 }

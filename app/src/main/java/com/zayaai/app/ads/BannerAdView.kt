@@ -38,12 +38,22 @@ fun BannerAdCard(
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
 
+    if (!isPreview) {
+        val entitlement by com.zayaai.app.SubscriptionCoordinator
+            .getInstance(context)
+            .entitlement
+            .collectAsState()
+        if (entitlement.isEffectivelyPro) {
+            return
+        }
+    }
+
     if (isPreview) {
         Box(
             modifier = modifier
                 .fillMaxWidth()
                 .height(60.dp)
-                .background(if (isDark) Color(0xFF1E293B) else Color(0xFFF1F5F9), RoundedCornerShape(12.dp)),
+                .background(if (isDark) Color(0xFF252B27) else Color(0xFFF1F5F9), RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
         ) {
             Text("AdMob Banner Ad Preview", fontSize = 12.sp, color = Color.Gray)
@@ -86,7 +96,7 @@ fun BannerAdCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(
-                if (isDark) Color(0xFF181829).copy(alpha = 0.9f) else Color(0xFFF8FAFC)
+                if (isDark) Color(0xFF181829).copy(alpha = 0.9f) else Color(0xFFF8F4EC)
             )
             .border(
                 1.dp,
@@ -111,7 +121,7 @@ fun BannerAdCard(
                     fontSize = 9.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.8.sp,
-                    color = (if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)).copy(alpha = 0.7f)
+                    color = (if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)).copy(alpha = 0.7f)
                 )
             }
 

@@ -234,6 +234,29 @@ fun NavigationGraph(
         composable(Screen.About.route) {
             AboutScreen(paddingValues = paddingValues)
         }
+
+        composable(Screen.ProPaywall.route) {
+            ProPaywallScreen(
+                paddingValues = paddingValues,
+                onClose = { navController.popBackStack() },
+                onOpenSubscriptionManagement = {
+                    navController.navigate(Screen.SubscriptionManagement.route) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+
+        composable(Screen.SubscriptionManagement.route) {
+            SubscriptionManagementScreen(
+                paddingValues = paddingValues,
+                onOpenPaywall = {
+                    navController.navigate(Screen.ProPaywall.route) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
         
         composable(Screen.WordCounter.route) { TextToolsScreen(paddingValues = paddingValues) }
         composable(Screen.TextFormatter.route) { TextToolsScreen(paddingValues = paddingValues) }

@@ -8,4 +8,21 @@ NEMOTRON_MODEL_ID = "nvidia/nemotron-3-ultra-550b-a55b:free"
 NEMOTRON_FALLBACK_MODEL_ID = "nvidia/nemotron-3-ultra-550b-a55b:free"
 
 APP_NAME = "AI ZAYA"
+FIREBASE_PROJECT_ID = "techeagle-5f574"
+ANDROID_PACKAGE_NAME = "com.zayaai.app"
+FREE_AI_PROMPT_LIMIT = "2"
+PRO_FAIR_USE_DAILY = "500"
+
+# Configure in Cloudflare Dashboard or `wrangler d1 create aizaya-billing-db` before deploy:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "aizaya-billing-db"
+# database_id = "<YOUR_D1_DATABASE_ID>"
+#
+# Required Secrets (`wrangler secret put ...`):
+# - OPENROUTER_API_KEY
+# - GOOGLE_PLAY_SERVICE_ACCOUNT_JSON (Google Play Console service account with androidpublisher scope)
+# - FIREBASE_SERVICE_ACCOUNT_JSON (Firebase Admin service account for Firestore persistence)
+# - RTDN_WEBHOOK_SECRET (optional query token for Pub/Sub push verification)
+
 

@@ -43,32 +43,32 @@ fun StudentToolsScreen(
 
     val studentTools = remember {
         listOf(
-            StudentToolItem(Screen.HandwritingScanner, "Handwriting\nScanner", Screen.HandwritingScanner.icon, listOf(Color(0xFF7138E8), Color(0xFF8855F5))),
-            StudentToolItem(Screen.PredictiveAnalytics, "Predictive\nAnalytics", Screen.PredictiveAnalytics.icon, listOf(Color(0xFF7138E8), Color(0xFF6366F1))),
-            StudentToolItem(Screen.AIChat, "AI\nChat", Screen.AIChat.icon, listOf(Color(0xFF8B5CF6), Color(0xFF6D28D9))),
-            StudentToolItem(Screen.DocumentAnalyzer, "Document\nAnalyzer", Screen.DocumentAnalyzer.icon, listOf(Color(0xFF6366F1), Color(0xFF3B82F6))),
-            StudentToolItem(Screen.PPTGenerator, "PPT\nGenerator", Screen.PPTGenerator.icon, listOf(Color(0xFF7138E8), Color(0xFF3B82F6))),
-            StudentToolItem(Screen.CodeGenerator, "Code\nGenerator", Screen.CodeGenerator.icon, listOf(Color(0xFF38BDF8), Color(0xFF6366F1))),
-            StudentToolItem(Screen.TextWriter, "Text\nWriter", Screen.TextWriter.icon, listOf(Color(0xFFA855F7), Color(0xFFEC4899))),
-            StudentToolItem(Screen.QuizGenerator, "Quiz\nGenerator", Screen.QuizGenerator.icon, listOf(Color(0xFF8B5CF6), Color(0xFF7C3AED))),
-            StudentToolItem(Screen.PromptLibrary, "Prompt\nLibrary", Screen.PromptLibrary.icon, listOf(Color(0xFF7138E8), Color(0xFF6D28D9))),
-            StudentToolItem(Screen.Voice, "Voice\nAssistant", Screen.Voice.icon, listOf(Color(0xFF7138E8), Color(0xFF3B82F6))),
-            StudentToolItem(Screen.Calculator, "Scientific\nCalculator", Screen.Calculator.icon, listOf(Color(0xFF38BDF8), Color(0xFF0284C7))),
+            StudentToolItem(Screen.HandwritingScanner, "Handwriting\nScanner", Screen.HandwritingScanner.icon, listOf(Color(0xFFC65A32), Color(0xFFE88A63))),
+            StudentToolItem(Screen.PredictiveAnalytics, "Predictive\nAnalytics", Screen.PredictiveAnalytics.icon, listOf(Color(0xFFC65A32), Color(0xFFE88A63))),
+            StudentToolItem(Screen.AIChat, "AI\nChat", Screen.AIChat.icon, listOf(Color(0xFFE88A63), Color(0xFF9F452A))),
+            StudentToolItem(Screen.DocumentAnalyzer, "Document\nAnalyzer", Screen.DocumentAnalyzer.icon, listOf(Color(0xFFE88A63), Color(0xFF16866A))),
+            StudentToolItem(Screen.PPTGenerator, "PPT\nGenerator", Screen.PPTGenerator.icon, listOf(Color(0xFFC65A32), Color(0xFF16866A))),
+            StudentToolItem(Screen.CodeGenerator, "Code\nGenerator", Screen.CodeGenerator.icon, listOf(Color(0xFFD5AD69), Color(0xFFE88A63))),
+            StudentToolItem(Screen.TextWriter, "Text\nWriter", Screen.TextWriter.icon, listOf(Color(0xFFE88A63), Color(0xFFEC4899))),
+            StudentToolItem(Screen.QuizGenerator, "Quiz\nGenerator", Screen.QuizGenerator.icon, listOf(Color(0xFFE88A63), Color(0xFFC65A32))),
+            StudentToolItem(Screen.PromptLibrary, "Prompt\nLibrary", Screen.PromptLibrary.icon, listOf(Color(0xFFC65A32), Color(0xFF9F452A))),
+            StudentToolItem(Screen.Voice, "Voice\nAssistant", Screen.Voice.icon, listOf(Color(0xFFC65A32), Color(0xFF16866A))),
+            StudentToolItem(Screen.Calculator, "Scientific\nCalculator", Screen.Calculator.icon, listOf(Color(0xFFD5AD69), Color(0xFF176B50))),
             StudentToolItem(Screen.UnitConverter, "Unit\nConverter", Screen.UnitConverter.icon, listOf(Color(0xFF10B981), Color(0xFF059669))),
-            StudentToolItem(Screen.WordCounter, "Word\nCounter", Screen.WordCounter.icon, listOf(Color(0xFF6366F1), Color(0xFF4F46E5))),
-            StudentToolItem(Screen.FormulaLibrary, "Formula\nLibrary", Screen.FormulaLibrary.icon, listOf(Color(0xFF8B5CF6), Color(0xFF6D28D9))),
+            StudentToolItem(Screen.WordCounter, "Word\nCounter", Screen.WordCounter.icon, listOf(Color(0xFFE88A63), Color(0xFF9F452A))),
+            StudentToolItem(Screen.FormulaLibrary, "Formula\nLibrary", Screen.FormulaLibrary.icon, listOf(Color(0xFFE88A63), Color(0xFF9F452A))),
             StudentToolItem(Screen.Notes, "Study\nNotes", Screen.Notes.icon, listOf(Color(0xFFEC4899), Color(0xFFDB2777))),
             StudentToolItem(Screen.Flashcards, "Revision\nFlashcards", Screen.Flashcards.icon, listOf(Color(0xFFF59E0B), Color(0xFFD97706))),
             StudentToolItem(Screen.OfflineQuiz, "Offline\nQuiz", Screen.OfflineQuiz.icon, listOf(Color(0xFFEF4444), Color(0xFFDC2626))),
             StudentToolItem(Screen.MindMap, "Mind\nMap", Screen.MindMap.icon, listOf(Color(0xFF14B8A6), Color(0xFF0D9488))),
-            StudentToolItem(Screen.StudyPlanner, "Study\nPlanner", Screen.StudyPlanner.icon, listOf(Color(0xFF8B5CF6), Color(0xFF7C3AED))),
+            StudentToolItem(Screen.StudyPlanner, "Study\nPlanner", Screen.StudyPlanner.icon, listOf(Color(0xFFE88A63), Color(0xFFC65A32))),
             StudentToolItem(Screen.Pomodoro, "Pomodoro\nTimer", Screen.Pomodoro.icon, listOf(Color(0xFFF43F5E), Color(0xFFE11D48))),
-            StudentToolItem(Screen.ToDo, "Tasks &\nTo-Do", Screen.ToDo.icon, listOf(Color(0xFFA855F7), Color(0xFF9333EA))),
-            StudentToolItem(Screen.TextFormatter, "Text\nFormatter", Screen.TextFormatter.icon, listOf(Color(0xFF06B6D4), Color(0xFF0891B2))),
-            StudentToolItem(Screen.Dictionary, "Word\nDictionary", Screen.Dictionary.icon, listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8))),
+            StudentToolItem(Screen.ToDo, "Tasks &\nTo-Do", Screen.ToDo.icon, listOf(Color(0xFFE88A63), Color(0xFF9F452A))),
+            StudentToolItem(Screen.TextFormatter, "Text\nFormatter", Screen.TextFormatter.icon, listOf(Color(0xFF16866A), Color(0xFF0891B2))),
+            StudentToolItem(Screen.Dictionary, "Word\nDictionary", Screen.Dictionary.icon, listOf(Color(0xFF16866A), Color(0xFF176B50))),
             StudentToolItem(Screen.BookmarkManager, "Bookmarks\nManager", Screen.BookmarkManager.icon, listOf(Color(0xFFD946EF), Color(0xFFC026D3))),
             StudentToolItem(Screen.StudyArticles, "Study\nArticles", Screen.StudyArticles.icon, listOf(Color(0xFF22C55E), Color(0xFF16A34A))),
-            StudentToolItem(Screen.OfflineAssistant, "Offline\nAssistant", Screen.OfflineAssistant.icon, listOf(Color(0xFF7C3AED), Color(0xFF4F46E5)))
+            StudentToolItem(Screen.OfflineAssistant, "Offline\nAssistant", Screen.OfflineAssistant.icon, listOf(Color(0xFFC65A32), Color(0xFF9F452A)))
         )
     }
 
@@ -123,7 +123,7 @@ fun StudentToolsScreen(
             contentPadding = PaddingValues(bottom = 24.dp),
             modifier = Modifier.fillMaxSize()
         ) {
-            items(studentTools) { item ->
+            items(filteredTools) { item ->
                 StudentGridCard(
                     tool = item,
                     onClick = { onToolClick(item.screen) }
@@ -172,28 +172,13 @@ private fun StudentGridCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Icon Container (46dp x 46dp Rounded Square with Gradient)
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .background(
-                        brush = Brush.linearGradient(tool.gradientColors),
-                        shape = RoundedCornerShape(14.dp)
-                    )
-                    .shadow(
-                        elevation = if (isDark) 4.dp else 4.dp,
-                        shape = RoundedCornerShape(14.dp),
-                        spotColor = tool.gradientColors.first().copy(alpha = 0.35f)
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = tool.icon,
-                    contentDescription = tool.title,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            Zaya3DIcon(
+                icon = tool.icon,
+                contentDescription = tool.title,
+                gradientColors = tool.gradientColors,
+                size = 50.dp,
+                iconSize = 24.dp
+            )
 
             // Title below icon
             Text(

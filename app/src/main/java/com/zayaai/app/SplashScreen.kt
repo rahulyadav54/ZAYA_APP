@@ -77,7 +77,7 @@ fun SplashScreen(onSplashComplete: () -> Unit) {
                 fontSize = 28.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 3.sp,
-                color = Color(0xFF0F172A)
+                color = Color(0xFF252B27)
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -88,7 +88,7 @@ fun SplashScreen(onSplashComplete: () -> Unit) {
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.5.sp,
-                color = Color(0xFF7C3AED)
+                color = Color(0xFFC65A32)
             )
         }
 
@@ -113,7 +113,7 @@ fun SplashScreen(onSplashComplete: () -> Unit) {
                 fontSize = 13.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 1.5.sp,
-                color = Color(0xFF6D28D9)
+                color = Color(0xFF9F452A)
             )
         }
     }

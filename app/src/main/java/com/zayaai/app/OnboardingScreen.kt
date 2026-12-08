@@ -94,7 +94,7 @@ fun OnboardingScreen(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
                     ),
-                    color = Color(0xFF64748B),
+                    color = Color(0xFF77756D),
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
                         .clickable(
@@ -166,8 +166,8 @@ fun OnboardingScreen(
                                 .width(width)
                                 .clip(CircleShape)
                                 .background(
-                                    if (isSelected) Color(0xFF7C3AED)
-                                    else Color(0xFFE2E8F0)
+                                    if (isSelected) Color(0xFFC65A32)
+                                    else Color(0xFFE9E0D3)
                                 )
                         )
                     }
@@ -200,9 +200,9 @@ fun OnboardingScreen(
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(
-                                        Color(0xFF6D28D9),
-                                        Color(0xFF7C3AED),
-                                        Color(0xFF8B5CF6)
+                                        Color(0xFF9F452A),
+                                        Color(0xFFC65A32),
+                                        Color(0xFFE88A63)
                                     )
                                 ),
                                 shape = RoundedCornerShape(26.dp)
@@ -272,7 +272,7 @@ private fun OnboardingSlideContent(
                 fontSize = 24.sp,
                 letterSpacing = (-0.5).sp
             ),
-            color = Color(0xFF0F172A),
+            color = Color(0xFF252B27),
             textAlign = TextAlign.Center
         )
 
@@ -285,7 +285,7 @@ private fun OnboardingSlideContent(
                 fontSize = 14.sp,
                 lineHeight = 22.sp
             ),
-            color = Color(0xFF64748B),
+            color = Color(0xFF77756D),
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 10.dp)
         )
@@ -305,7 +305,7 @@ private fun WorkspaceIllustration() {
         modifier = Modifier
             .size(240.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFFF8FAFC)),
+            .background(Color(0xFFF8F4EC)),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.size(200.dp, 160.dp)) {
@@ -322,7 +322,7 @@ private fun WorkspaceIllustration() {
 
             // Laptop Screen Bezel
             drawRoundRect(
-                color = Color(0xFF1E293B),
+                color = Color(0xFF252B27),
                 topLeft = Offset(w * 0.22f, h * 0.20f),
                 size = Size(w * 0.56f, h * 0.58f),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f)
@@ -330,14 +330,14 @@ private fun WorkspaceIllustration() {
 
             // Laptop Screen Display
             drawRoundRect(
-                color = Color(0xFF0F172A),
+                color = Color(0xFF252B27),
                 topLeft = Offset(w * 0.25f, h * 0.24f),
                 size = Size(w * 0.50f, h * 0.50f),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(6f, 6f)
             )
 
             // Code lines inside laptop
-            val lineColors = listOf(Color(0xFF8B5CF6), Color(0xFF38BDF8), Color(0xFF34D399), Color(0xFFA78BFA))
+            val lineColors = listOf(Color(0xFFE88A63), Color(0xFFD5AD69), Color(0xFF34D399), Color(0xFFD5AD69))
             val lineLengths = listOf(0.32f, 0.22f, 0.40f, 0.28f)
             for (i in lineColors.indices) {
                 drawRoundRect(
@@ -356,7 +356,7 @@ private fun WorkspaceIllustration() {
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f)
             )
             drawRoundRect(
-                color = Color(0xFFE2E8F0),
+                color = Color(0xFFE9E0D3),
                 topLeft = Offset(w * 0.62f, h * 0.10f),
                 size = Size(w * 0.32f, h * 0.45f),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f, 10f),
@@ -364,7 +364,7 @@ private fun WorkspaceIllustration() {
             )
             // Doc Header bar
             drawRoundRect(
-                color = Color(0xFF7C3AED),
+                color = Color(0xFFC65A32),
                 topLeft = Offset(w * 0.67f, h * 0.16f),
                 size = Size(w * 0.16f, 6f),
                 cornerRadius = androidx.compose.ui.geometry.CornerRadius(3f, 3f)
@@ -391,7 +391,7 @@ private fun ToolsDashboardIllustration() {
         modifier = Modifier
             .size(240.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFFF8FAFC))
+            .background(Color(0xFFF8F4EC))
             .padding(18.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -406,14 +406,14 @@ private fun ToolsDashboardIllustration() {
                 ToolBadgeCard(
                     title = "AI Chat",
                     icon = Icons.Rounded.ChatBubbleOutline,
-                    accent = Color(0xFF7C3AED),
-                    bgColor = Color(0xFFEDE9FE),
+                    accent = Color(0xFFC65A32),
+                    bgColor = Color(0xFFF7E8DB),
                     modifier = Modifier.weight(1f)
                 )
                 ToolBadgeCard(
                     title = "Code Gen",
                     icon = Icons.Rounded.Code,
-                    accent = Color(0xFF2563EB),
+                    accent = Color(0xFF176B50),
                     bgColor = Color(0xFFDBEAFE),
                     modifier = Modifier.weight(1f)
                 )
@@ -425,8 +425,8 @@ private fun ToolsDashboardIllustration() {
                 ToolBadgeCard(
                     title = "Image Gen",
                     icon = Icons.Rounded.Image,
-                    accent = Color(0xFF9333EA),
-                    bgColor = Color(0xFFF3E8FF),
+                    accent = Color(0xFF9F452A),
+                    bgColor = Color(0xFFFFF9EE),
                     modifier = Modifier.weight(1f)
                 )
                 ToolBadgeCard(
@@ -452,7 +452,7 @@ private fun ToolBadgeCard(
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = Color.White,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE2E8F0)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE9E0D3)),
         shadowElevation = 1.dp,
         modifier = modifier.fillMaxHeight()
     ) {
@@ -484,7 +484,7 @@ private fun ToolBadgeCard(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 11.sp
                 ),
-                color = Color(0xFF1E293B)
+                color = Color(0xFF252B27)
             )
         }
     }
@@ -499,14 +499,14 @@ private fun CreativeProductivityIllustration() {
         modifier = Modifier
             .size(240.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFFF8FAFC)),
+            .background(Color(0xFFF8F4EC)),
         contentAlignment = Alignment.Center
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val center = Offset(size.width / 2, size.height / 2)
             // Elegant subtle dashed orbit
             drawCircle(
-                color = Color(0xFFE2E8F0),
+                color = Color(0xFFE9E0D3),
                 radius = size.width * 0.36f,
                 center = center,
                 style = Stroke(width = 2f)
@@ -548,8 +548,8 @@ private fun CreativeProductivityIllustration() {
             // Right Node: Edit / Write
             OrbitalNode(
                 icon = Icons.Rounded.EditNote,
-                accent = Color(0xFF7C3AED),
-                bgColor = Color(0xFFEDE9FE),
+                accent = Color(0xFFC65A32),
+                bgColor = Color(0xFFF7E8DB),
                 modifier = Modifier.offset(x = 70.dp)
             )
             // Bottom Node: Target (Goals)
@@ -562,7 +562,7 @@ private fun CreativeProductivityIllustration() {
             // Left Node: Insights
             OrbitalNode(
                 icon = Icons.Rounded.Insights,
-                accent = Color(0xFF2563EB),
+                accent = Color(0xFF176B50),
                 bgColor = Color(0xFFDBEAFE),
                 modifier = Modifier.offset(x = (-70).dp)
             )

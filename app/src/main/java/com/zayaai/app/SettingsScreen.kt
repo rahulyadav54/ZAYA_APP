@@ -127,6 +127,50 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp)
         ) {
+            // ─── 0. SUBSCRIPTION & USAGE CATEGORY ───
+            val coordinator = remember { SubscriptionCoordinator.getInstance(context) }
+            val entitlement by coordinator.entitlement.collectAsState()
+            SettingsCategoryHeader(title = "AI ZAYA Pro & Subscription", icon = Icons.Rounded.WorkspacePremium)
+            SettingsCard(isDark = isDark) {
+                SettingsActionItem(
+                    title = if (entitlement.isEffectivelyPro) {
+                        entitlement.activePlanName ?: "AI ZAYA Pro Active"
+                    } else {
+                        "Free Plan (${entitlement.aiPromptUsage}/${entitlement.aiPromptLimit} Free AI Prompts Used)"
+                    },
+                    subtitle = if (entitlement.isEffectivelyPro) {
+                        "Status: ${entitlement.subscriptionTier.label} • Manage billing & renewal"
+                    } else {
+                        "Unlock unlimited AI tools with AI ZAYA Pro"
+                    },
+                    icon = Icons.Rounded.CreditCard,
+                    onClick = {
+                        navController?.navigate(Screen.SubscriptionManagement.route)
+                    }
+                )
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
+                SettingsActionItem(
+                    title = if (entitlement.isEffectivelyPro) "View Pro Benefits & Plans" else "Upgrade to AI ZAYA Pro",
+                    subtitle = "Compare Monthly & Yearly Google Play plans",
+                    icon = Icons.Rounded.AutoAwesome,
+                    onClick = {
+                        navController?.navigate(Screen.ProPaywall.route)
+                    }
+                )
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
+                SettingsActionItem(
+                    title = "Restore Purchases",
+                    subtitle = "Recover your verified Pro subscription on this device",
+                    icon = Icons.Rounded.Restore,
+                    onClick = {
+                        coordinator.restorePurchases()
+                        Toast.makeText(context, "Checking Google Play & server records...", Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+
             // ─── 1. APPEARANCE CATEGORY ───
             SettingsCategoryHeader(title = "Appearance", icon = Icons.Rounded.Palette)
             SettingsCard(isDark = isDark) {
@@ -155,7 +199,7 @@ fun SettingsScreen(
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = if (isDark) Color(0xFF1E2038) else Color(0xFFF1F5F9),
-                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E3258) else Color(0xFFE2E8F0)),
+                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E3258) else Color(0xFFE9E0D3)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -215,7 +259,7 @@ fun SettingsScreen(
                             .size(54.dp)
                             .clip(CircleShape)
                             .background(
-                                Brush.linearGradient(listOf(Color(0xFF8B5CF6), Color(0xFF38BDF8)))
+                                Brush.linearGradient(listOf(Color(0xFFE88A63), Color(0xFFD5AD69)))
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -257,7 +301,7 @@ fun SettingsScreen(
                     }
                 }
 
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                 // Action: Edit Profile
                 SettingsActionItem(
@@ -269,7 +313,7 @@ fun SettingsScreen(
                     }
                 )
 
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                 // Action: Change Password
                 SettingsActionItem(
@@ -279,7 +323,7 @@ fun SettingsScreen(
                     onClick = { showPasswordResetDialog = true }
                 )
 
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                 // App Lock Toggle
                 SettingsToggleItem(
@@ -297,14 +341,14 @@ fun SettingsScreen(
                 )
 
                 if (settings.appLockEnabled) {
-                    HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                    HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                     SettingsActionItem(
                         title = "Lock Type",
                         subtitle = "Currently: ${settings.lockType}",
                         icon = Icons.Rounded.Fingerprint,
                         onClick = { showLockTypePicker = true }
                     )
-                    HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                    HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                     SettingsActionItem(
                         title = "Change PIN Code",
                         subtitle = "Update your 4-6 digit security PIN",
@@ -313,7 +357,7 @@ fun SettingsScreen(
                     )
                 }
 
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                 // Logout
                 SettingsActionItem(
@@ -324,7 +368,7 @@ fun SettingsScreen(
                     onClick = { showLogoutDialog = true }
                 )
 
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                 // Delete Account
                 SettingsActionItem(
@@ -348,7 +392,7 @@ fun SettingsScreen(
                     checked = eventAnnouncements,
                     onCheckedChange = { eventAnnouncements = it }
                 )
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                 SettingsToggleItem(
                     title = "Registration & Team Updates",
                     subtitle = "Ticket confirmations, team rosters & check-in alerts",
@@ -356,7 +400,7 @@ fun SettingsScreen(
                     checked = eventRegistrations,
                     onCheckedChange = { eventRegistrations = it }
                 )
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                 SettingsToggleItem(
                     title = "AI Learning Reminders",
                     subtitle = "Daily study tips, quiz challenges & flashcards",
@@ -367,7 +411,7 @@ fun SettingsScreen(
                         securityViewModel.setStudyReminders(it)
                     }
                 )
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                 SettingsToggleItem(
                     title = "AI ZAYA App Updates",
                     subtitle = "New multimodal tools and feature announcements",
@@ -375,7 +419,7 @@ fun SettingsScreen(
                     checked = appAnnouncements,
                     onCheckedChange = { appAnnouncements = it }
                 )
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                 SettingsActionItem(
                     title = "System Notification Settings",
                     subtitle = "Configure system channels and lockscreen visibility in Android",
@@ -397,7 +441,7 @@ fun SettingsScreen(
                     icon = Icons.Rounded.Translate,
                     onClick = { showLanguageDialog = true }
                 )
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                 // Local format preview
                 Row(
                     modifier = Modifier
@@ -471,7 +515,7 @@ fun SettingsScreen(
                     )
                 }
 
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                 SettingsActionItem(
                     title = "Open Android App Settings",
@@ -480,7 +524,7 @@ fun SettingsScreen(
                     onClick = { openAppSystemSettings(context) }
                 )
 
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                 SettingsActionItem(
                     title = "Privacy Policy",
@@ -489,7 +533,7 @@ fun SettingsScreen(
                     onClick = { showPrivacyPolicyDialog = true }
                 )
 
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                 SettingsActionItem(
                     title = "Terms of Service",
@@ -511,7 +555,7 @@ fun SettingsScreen(
                     checked = settings.voiceEnabled,
                     onCheckedChange = { securityViewModel.setVoiceEnabled(it) }
                 )
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                 SettingsToggleItem(
                     title = "AI Typing Animation",
                     subtitle = "Show live stream effect while AI is generating responses",
@@ -519,7 +563,7 @@ fun SettingsScreen(
                     checked = settings.typingAnimation,
                     onCheckedChange = { securityViewModel.setTypingAnimation(it) }
                 )
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                 SettingsActionItem(
                     title = "Clear Cache & Temporary Files",
                     subtitle = "$cacheSizeMb of cached images, models and temp data",
@@ -553,7 +597,7 @@ fun SettingsScreen(
                         }
                     }
                 )
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                 SettingsActionItem(
                     title = "Report a Problem",
                     subtitle = "Send diagnostics and issue reports to developers",
@@ -571,7 +615,7 @@ fun SettingsScreen(
                         }
                     }
                 )
-                HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -977,7 +1021,7 @@ private fun SettingsCard(
             containerColor = if (isDark) Color(0xFF16172A) else Color(0xFFFFFFFF)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF242646) else Color(0xFFE2E8F0))
+        border = BorderStroke(1.dp, if (isDark) Color(0xFF272B27) else Color(0xFFE9E0D3))
     ) {
         Column {
             content()

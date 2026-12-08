@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.zayaai.app.ui.theme.LocalIsDarkTheme
+import com.zayaai.app.ui.theme.*
 
 @Composable
 fun MenuItem(
@@ -26,15 +26,15 @@ fun MenuItem(
     val isDark = LocalIsDarkTheme.current
 
     val backgroundColor = if (isSelected) {
-        if (isDark) Color(0xFF271F47) else Color(0xFFEDE9FE)
+        if (isDark) DarkBottomBarSelected else LightBottomBarSelected
     } else {
         Color.Transparent
     }
 
     val contentColor = if (isSelected) {
-        Color(0xFF7C3AED)
+        if (isDark) ChampagneGold else BurntOrange
     } else {
-        if (isDark) Color(0xFF94A3B8) else Color(0xFF475569)
+        if (isDark) DarkTextSecondary else SecondaryWarmGray
     }
 
     Box(
@@ -63,7 +63,9 @@ fun MenuItem(
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                     fontSize = 14.sp
                 ),
-                color = if (isSelected) Color(0xFF7C3AED) else if (isDark) Color(0xFFF1F5F9) else Color(0xFF1E293B)
+                color = if (isSelected) {
+                    if (isDark) ChampagneGold else BurntOrange
+                } else if (isDark) DarkTextPrimary else CharcoalText
             )
         }
     }

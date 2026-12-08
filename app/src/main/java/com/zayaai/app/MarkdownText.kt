@@ -119,12 +119,12 @@ fun MarkdownText(
                         when (block.level) {
                             1 -> Color(0xFFFFFFFF)
                             2 -> Color(0xFFF1F5F9)
-                            else -> Color(0xFFE2E8F0)
+                            else -> Color(0xFFE9E0D3)
                         }
                     } else {
                         when (block.level) {
-                            1 -> Color(0xFF0F172A)
-                            2 -> Color(0xFF1E293B)
+                            1 -> Color(0xFF252B27)
+                            2 -> Color(0xFF252B27)
                             else -> Color(0xFF334155)
                         }
                     }
@@ -171,8 +171,8 @@ fun MarkdownText(
                 is MdBlock.Blockquote -> {
                     Surface(
                         shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 10.dp, bottomEnd = 10.dp),
-                        color = if (isDark) Color(0xFF16182B) else Color(0xFFF8FAFC),
-                        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                        color = if (isDark) Color(0xFF1D201D) else Color(0xFFF8F4EC),
+                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
@@ -186,7 +186,7 @@ fun MarkdownText(
                                     .width(3.5.dp)
                                     .height(30.dp)
                                     .clip(RoundedCornerShape(2.dp))
-                                    .background(Color(0xFF7C3AED))
+                                    .background(Color(0xFFC65A32))
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             val quoteColor = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569)
@@ -215,7 +215,7 @@ fun MarkdownText(
                 is MdBlock.Divider -> {
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 10.dp),
-                        color = if (isDark) Color(0xFF2E314D) else Color(0xFFE2E8F0),
+                        color = if (isDark) Color(0xFF2E314D) else Color(0xFFE9E0D3),
                         thickness = 1.dp
                     )
                 }
@@ -231,7 +231,7 @@ fun MarkdownText(
                             Icon(
                                 imageVector = if (block.isChecked) Icons.Rounded.CheckBox else Icons.Rounded.CheckBoxOutlineBlank,
                                 contentDescription = if (block.isChecked) "Completed" else "Incomplete",
-                                tint = if (block.isChecked) Color(0xFF10B981) else if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8),
+                                tint = if (block.isChecked) Color(0xFF10B981) else if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8),
                                 modifier = Modifier
                                     .size(19.dp)
                                     .padding(top = 2.dp)
@@ -240,14 +240,14 @@ fun MarkdownText(
                         } else {
                             Text(
                                 text = block.bullet,
-                                color = if (isDark) Color(0xFF818CF8) else Color(0xFF6366F1),
+                                color = if (isDark) Color(0xFF818CF8) else Color(0xFFE88A63),
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                                 modifier = Modifier.width(if (block.bullet.length > 2) 26.dp else 18.dp)
                             )
                         }
 
                         val itemColor = if (block.isTaskList && block.isChecked) {
-                            if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                            if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
                         } else color
 
                         val annotatedItem = remember(block.content, itemColor, isDark) {
@@ -275,7 +275,7 @@ fun MarkdownText(
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = if (isDark) Color(0xFF131525) else Color(0xFFF1F5F9),
-                        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
@@ -295,7 +295,7 @@ fun MarkdownText(
                                     fontWeight = FontWeight.Medium,
                                     fontSize = 14.sp
                                 ),
-                                color = if (isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+                                color = if (isDark) Color(0xFFD5AD69) else Color(0xFF176B50)
                             )
                         }
                     }
@@ -338,10 +338,10 @@ private fun MarkdownTable(
     isDark: Boolean
 ) {
     val scrollState = rememberScrollState()
-    val borderColor = if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)
+    val borderColor = if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)
     val headerBg = if (isDark) Color(0xFF1C1E34) else Color(0xFFF1F5F9)
-    val zebraBg = if (isDark) Color(0xFF141629) else Color(0xFFF8FAFC)
-    val textPrimary = if (isDark) Color(0xFFF8FAFC) else Color(0xFF0F172A)
+    val zebraBg = if (isDark) Color(0xFF141629) else Color(0xFFF8F4EC)
+    val textPrimary = if (isDark) Color(0xFFF8F4EC) else Color(0xFF252B27)
     val textSecondary = if (isDark) Color(0xFFCBD5E1) else Color(0xFF334155)
 
     Surface(
@@ -471,7 +471,7 @@ private fun SyntaxHighlightedCodeBlock(
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = Color(0xFF141624),
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFF2D304D)),
+        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFF2D304D)),
         shadowElevation = 1.dp,
         modifier = Modifier
             .fillMaxWidth()
@@ -482,7 +482,7 @@ private fun SyntaxHighlightedCodeBlock(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF1E2138))
+                    .background(Color(0xFF272B27))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -913,7 +913,7 @@ private fun parseInlineMarkdown(text: String, defaultColor: Color, isDark: Boole
                     if (closeBracket != -1 && openParen == closeBracket + 1 && closeParen != -1) {
                         val title = text.substring(i + 1, closeBracket)
                         val url = text.substring(openParen + 1, closeParen)
-                        val linkColor = if (isDark) Color(0xFF60A5FA) else Color(0xFF2563EB)
+                        val linkColor = if (isDark) Color(0xFF60A5FA) else Color(0xFF176B50)
 
                         val start = length
                         pushStringAnnotation(tag = "URL", annotation = url)
@@ -968,8 +968,8 @@ private fun parseInlineMarkdown(text: String, defaultColor: Color, isDark: Boole
                 text[i] == '`' -> {
                     val end = text.indexOf('`', i + 1)
                     if (end != -1) {
-                        val codeBg = if (isDark) Color(0xFF23253E) else Color(0xFFEDE9FE)
-                        val codeColor = if (isDark) Color(0xFFA78BFA) else Color(0xFF7C3AED)
+                        val codeBg = if (isDark) Color(0xFF23253E) else Color(0xFFF7E8DB)
+                        val codeColor = if (isDark) Color(0xFFD5AD69) else Color(0xFFC65A32)
                         withStyle(
                             SpanStyle(
                                 fontFamily = FontFamily.Monospace,
@@ -992,7 +992,7 @@ private fun parseInlineMarkdown(text: String, defaultColor: Color, isDark: Boole
                 text[i] == '$' && i + 1 < len && !text[i + 1].isDigit() && text[i + 1] != ' ' -> {
                     val end = text.indexOf('$', i + 1)
                     if (end != -1 && end > i + 1) {
-                        val mathColor = if (isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+                        val mathColor = if (isDark) Color(0xFFD5AD69) else Color(0xFF176B50)
                         withStyle(
                             SpanStyle(
                                 fontFamily = FontFamily.Monospace,

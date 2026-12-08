@@ -80,7 +80,7 @@ fun DocumentAnalyzerScreen(viewModel: DocumentAnalyzerViewModel, paddingValues: 
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(1.dp, Color(0xFF7138E8).copy(alpha = 0.25f), RoundedCornerShape(18.dp)),
+                .border(1.dp, Color(0xFFC65A32).copy(alpha = 0.25f), RoundedCornerShape(18.dp)),
             shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
         ) {
@@ -94,13 +94,13 @@ fun DocumentAnalyzerScreen(viewModel: DocumentAnalyzerViewModel, paddingValues: 
                     modifier = Modifier
                         .size(56.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF7138E8).copy(alpha = 0.12f)),
+                        .background(Color(0xFFC65A32).copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.CloudUpload,
                         contentDescription = "Upload",
-                        tint = Color(0xFF7138E8),
+                        tint = Color(0xFFC65A32),
                         modifier = Modifier.size(30.dp)
                     )
                 }
@@ -121,7 +121,7 @@ fun DocumentAnalyzerScreen(viewModel: DocumentAnalyzerViewModel, paddingValues: 
                 Button(
                     onClick = { pdfLauncher.launch(arrayOf("application/pdf", "image/*", "text/plain")) },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7138E8))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC65A32))
                 ) {
                     Icon(Icons.Rounded.FolderOpen, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
@@ -147,28 +147,28 @@ fun DocumentAnalyzerScreen(viewModel: DocumentAnalyzerViewModel, paddingValues: 
             UploadCard(
                 icon = Icons.Rounded.PictureAsPdf,
                 label = "PDF",
-                color = Color(0xFF7138E8),
+                color = Color(0xFFC65A32),
                 modifier = Modifier.weight(1f),
                 onClick = { pdfLauncher.launch(arrayOf("application/pdf")) }
             )
             UploadCard(
                 icon = Icons.Rounded.Image,
                 label = "Image",
-                color = Color(0xFF8855F5),
+                color = Color(0xFFE88A63),
                 modifier = Modifier.weight(1f),
                 onClick = { imageLauncher.launch(arrayOf("image/*")) }
             )
             UploadCard(
                 icon = Icons.Rounded.Description,
                 label = "Text",
-                color = Color(0xFF7138E8),
+                color = Color(0xFFC65A32),
                 modifier = Modifier.weight(1f),
                 onClick = { textFileLauncher.launch(arrayOf("text/plain")) }
             )
             UploadCard(
                 icon = Icons.Rounded.ContentPaste,
                 label = "Paste",
-                color = Color(0xFF8855F5),
+                color = Color(0xFFE88A63),
                 modifier = Modifier.weight(1f),
                 onClick = { showPasteDialog = true }
             )

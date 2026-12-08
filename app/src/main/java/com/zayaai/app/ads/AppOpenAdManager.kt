@@ -119,8 +119,13 @@ class AppOpenAdManager(private val application: Application) :
      * - Not already displaying
      */
     fun showAdIfAvailable(onShowComplete: () -> Unit = {}) {
+        val isPro = try {
+            com.zayaai.app.SubscriptionCoordinator.getInstance(application).entitlement.value.isEffectivelyPro
+        } catch (_: Exception) {
+            false
+        }
         val activity = currentActivity
-        if (activity == null || isShowingAd || isSuppressed) {
+        if (activity == null || isShowingAd || isSuppressed || isPro) {
             onShowComplete()
             return
         }

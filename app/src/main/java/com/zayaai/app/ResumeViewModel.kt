@@ -53,7 +53,7 @@ class ResumeViewModel : ViewModel() {
         ResumeTemplate(7, "Tech / Developer", "Modern",
             "Built for developers  —  highlights tech stack, GitHub, and projects",
             listOf("Summary", "Technical Skills", "Projects", "Experience", "Education", "Open Source"),
-            0xFF00BCD4),
+            0xFF16866A),
         ResumeTemplate(8, "Internship Ready", "ATS-Optimized",
             "Perfect for first-time job seekers and internship applications",
             listOf("Objective", "Education", "Skills", "Projects", "Volunteer Work", "References"),
@@ -74,6 +74,7 @@ class ResumeViewModel : ViewModel() {
             try {
                 val result = AIService.generate(
                     prompt = "Generate a complete, ATS-friendly resume using the following details:\n\n$userDetails",
+                    feature = AIUsageFeature.RESUME_BUILDER,
                     systemPrompt = """You are a professional resume writer. Generate a polished, ATS-friendly resume using the "${template.name}" template style (${template.style}).
 
 The resume MUST include these sections: ${template.sections.joinToString(", ")}
@@ -112,6 +113,7 @@ Output ONLY the resume content in clean Markdown. Do not add comments or explana
             try {
                 val result = AIService.generate(
                     prompt = "Create a complete professional resume from these details:\n\n$details",
+                    feature = AIUsageFeature.RESUME_BUILDER,
                     systemPrompt = """You are an expert resume writer specializing in ATS-optimized resumes. Create a complete, professional resume from the user's details.
 
 Structure the resume with these sections (include only relevant ones):
@@ -174,6 +176,7 @@ Output ONLY the resume in clean Markdown. Make it impressive, professional, and 
             try {
                 val result = AIService.generate(
                     prompt = "Analyze this resume and suggest matching jobs:\n\n$resumeText",
+                    feature = AIUsageFeature.RESUME_BUILDER,
                     systemPrompt = """You are a career counselor and resume analyst. Analyze the given resume text thoroughly and provide a comprehensive report in Markdown format:
 
 ## ðŸ“Š Resume Score

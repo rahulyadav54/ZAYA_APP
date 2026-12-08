@@ -16,10 +16,24 @@
  * - Safe error handling with zero key/token leakage
  */
 
+import {
+  authenticateRequest,
+  createStorage,
+  verifyWithGooglePlayApi,
+  applyVerifiedSubscription,
+  getOrReconcileEntitlement,
+  checkAndReserveAiUsage,
+  commitAiUsage,
+  releaseAiUsage,
+  processRtdnNotification,
+  DEFAULT_PLANS,
+  isStatusProActive,
+} from './subscriptionService.js';
+
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-user-id, X-Title, HTTP-Referer',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, x-user-id, x-request-id, x-ai-feature, X-Title, HTTP-Referer',
   'Access-Control-Max-Age': '86400',
 };
 
@@ -281,13 +295,20 @@ export default {
     if (url.pathname === '/api/health' || url.pathname === '/health') {
       const apiKey = (env.OPENROUTER_API_KEY || '').trim();
       const hasOpenRouter = isValidKey(apiKey);
+      const storage = createStorage(env);
+      const freeLimit = await storage.getConfigNumber('free_ai_prompt_limit', 2);
       return new Response(JSON.stringify({
         status: 'ok',
-        version: '2.4.1',
+        version: '3.0.0',
         environment: 'production',
         platform: 'Cloudflare Workers (Edge)',
         primaryModel: env.NEMOTRON_MODEL_ID || FREE_MODELS.ADVANCED,
         freeBudgetPolicy: 'enforced',
+        subscriptionSystem: {
+          storageMode: storage.mode,
+          freePromptLimit: freeLimit,
+          playVerificationConfigured: Boolean(env.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON || env.FIREBASE_SERVICE_ACCOUNT_JSON || (env.GOOGLE_SA_CLIENT_EMAIL && env.GOOGLE_SA_PRIVATE_KEY)),
+        },
         safetyEngine: {
           active: true,
           contentModeration: 'enforced',
@@ -368,6 +389,47 @@ export default {
       }, null, 2), {
         headers: JSON_HEADERS
       });
+    }
+
+    // ─── 7B. Subscription, Billing, Entitlement & Analytics Endpoints ───
+    if (url.pathname === '/api/billing/plans' && request.method === 'GET') {
+      return handleGetPlans(env);
+    }
+
+    if (url.pathname === '/api/entitlement' && request.method === 'GET') {
+      return handleGetEntitlement(request, env);
+    }
+
+    if (url.pathname === '/api/billing/verify' && request.method === 'POST') {
+      return handleVerifyBilling(request, env);
+    }
+
+    if (url.pathname === '/api/billing/restore' && request.method === 'POST') {
+      return handleRestoreBilling(request, env);
+    }
+
+    if (url.pathname === '/api/billing/rtdn' && request.method === 'POST') {
+      return handleRtdnPush(request, url, env);
+    }
+
+    if (url.pathname === '/api/ai/job/complete' && request.method === 'POST') {
+      return handleCompleteAiJob(request, env);
+    }
+
+    if (url.pathname === '/api/ai/job/cancel' && request.method === 'POST') {
+      return handleCancelAiJob(request, env);
+    }
+
+    if (url.pathname === '/api/analytics/subscription' && request.method === 'POST') {
+      return handleTrackSubscriptionAnalytic(request, env);
+    }
+
+    if (url.pathname === '/api/admin/subscription-analytics' && request.method === 'GET') {
+      return handleGetSubscriptionAnalytics(request, env);
+    }
+
+    if (url.pathname === '/api/admin/plans' && request.method === 'POST') {
+      return handleAdminUpsertPlan(request, env);
     }
 
     // ─── 8. Image Generation Gateway (TEMPORARILY DISABLED) ───
@@ -475,6 +537,16 @@ async function handleImageGenerate(request) {
  * Handle Streaming SSE Proxy with Resilient UTF-8 and 429 Handling
  */
 async function handleStreamRequest(request, env) {
+  let user;
+  try {
+    user = await authenticateRequest(request, env, { required: true });
+  } catch (authErr) {
+    return new Response(JSON.stringify({ code: 'AUTH_REQUIRED', error: authErr.message }), {
+      status: 401,
+      headers: JSON_HEADERS
+    });
+  }
+
   let body;
   try {
     body = await request.json();
@@ -496,7 +568,7 @@ async function handleStreamRequest(request, env) {
     });
   }
 
-  // ─── Server-Side Input Moderation Check ───
+  // ─── Server-Side Input Moderation Check (before quota check so rejected prompts never consume usage) ───
   for (const m of rawMessages) {
     if (m.role === 'user' && m.content) {
       const mod = moderateContent(m.content);
@@ -513,6 +585,32 @@ async function handleStreamRequest(request, env) {
     }
   }
 
+  // ─── Server-Side Entitlement & Usage Check ───
+  const storage = createStorage(env);
+  const requestId = body.requestId || request.headers.get('x-request-id') || `str-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const aiFeature = body.aiFeature || request.headers.get('x-ai-feature') || 'ai_chat';
+  const deferCommit = Boolean(body.deferCommit);
+
+  const gate = await checkAndReserveAiUsage({
+    storage,
+    userId: user.uid,
+    requestId,
+    aiFeature,
+    deferCommit,
+    env
+  });
+
+  if (!gate.allowed) {
+    return new Response(JSON.stringify({
+      code: gate.code,
+      error: gate.error,
+      entitlement: gate.entitlement
+    }), {
+      status: gate.httpStatus || 402,
+      headers: JSON_HEADERS
+    });
+  }
+
   // Ensure system prompt is present
   const messages = [...rawMessages];
   if (!messages.some(m => m.role === 'system')) {
@@ -521,6 +619,7 @@ async function handleStreamRequest(request, env) {
 
   const apiKey = (env.OPENROUTER_API_KEY || '').trim();
   if (!isValidKey(apiKey)) {
+    await releaseAiUsage({ storage, userId: user.uid, requestId, status: 'FAILED' });
     return new Response(JSON.stringify({ error: 'AI Gateway configuration notice: OPENROUTER_API_KEY is not configured.' }), {
       status: 500,
       headers: JSON_HEADERS
@@ -571,6 +670,7 @@ async function handleStreamRequest(request, env) {
           await sleep(1000);
           continue;
         }
+        await releaseAiUsage({ storage, userId: user.uid, requestId, status: 'FAILED' });
         return new Response(JSON.stringify({
           error: mapStatusToMessage(upstreamRes.status, lastErrorText)
         }), {
@@ -579,9 +679,10 @@ async function handleStreamRequest(request, env) {
         });
       }
 
-      // Stream Transformation with UTF-8 byte boundary preservation and safety output filter
+      // Stream Transformation with UTF-8 byte boundary preservation and deferred completion usage accounting
       let insideThink = false;
       let leftover = '';
+      let emittedChars = 0;
       const decoder = new TextDecoder('utf-8');
       const encoder = new TextEncoder();
 
@@ -596,8 +697,7 @@ async function handleStreamRequest(request, env) {
             if (!trimmed || trimmed.startsWith(':')) continue;
 
             if (trimmed === 'data: [DONE]') {
-              controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-              continue;
+              continue; // Finalize in flush after accounting
             }
 
             if (trimmed.startsWith('data: ')) {
@@ -633,6 +733,7 @@ async function handleStreamRequest(request, env) {
                 }
 
                 if (content.length > 0) {
+                  emittedChars += content.length;
                   controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'content', delta: content, model })}\n\n`));
                 }
               } catch {
@@ -641,7 +742,23 @@ async function handleStreamRequest(request, env) {
             }
           }
         },
-        flush(controller) {
+        async flush(controller) {
+          try {
+            if (emittedChars > 0 && !deferCommit) {
+              const updatedEnt = await commitAiUsage({
+                storage,
+                userId: user.uid,
+                requestId,
+                aiFeature,
+                env
+              });
+              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: 'entitlement', entitlement: updatedEnt, requestId })}\n\n`));
+            } else if (emittedChars === 0) {
+              await releaseAiUsage({ storage, userId: user.uid, requestId, status: 'FAILED' });
+            }
+          } catch {
+            // Do not crash finished stream
+          }
           controller.enqueue(encoder.encode('data: [DONE]\n\n'));
         }
       });
@@ -655,6 +772,7 @@ async function handleStreamRequest(request, env) {
         await sleep(1000);
         continue;
       }
+      await releaseAiUsage({ storage, userId: user.uid, requestId, status: 'FAILED' });
       return new Response(JSON.stringify({ error: `Connection failed: ${err.message}` }), {
         status: 502,
         headers: JSON_HEADERS
@@ -662,6 +780,7 @@ async function handleStreamRequest(request, env) {
     }
   }
 
+  await releaseAiUsage({ storage, userId: user.uid, requestId, status: 'FAILED' });
   return new Response(JSON.stringify({ error: mapStatusToMessage(lastStatus, lastErrorText) }), {
     status: lastStatus,
     headers: JSON_HEADERS
@@ -669,9 +788,19 @@ async function handleStreamRequest(request, env) {
 }
 
 /**
- * Handle Non-Streaming Completion with Content Moderation, ₹0 Enforcement, and Bounded 429 Retry
+ * Handle Non-Streaming Completion with Content Moderation, Server-Side Entitlement Gate, ₹0 Enforcement, and Bounded 429 Retry
  */
 async function handleChatRequest(request, env) {
+  let user;
+  try {
+    user = await authenticateRequest(request, env, { required: true });
+  } catch (authErr) {
+    return new Response(JSON.stringify({ code: 'AUTH_REQUIRED', error: authErr.message }), {
+      status: 401,
+      headers: JSON_HEADERS
+    });
+  }
+
   let body;
   try {
     body = await request.json();
@@ -710,6 +839,32 @@ async function handleChatRequest(request, env) {
     }
   }
 
+  // ─── Server-Side Entitlement & Usage Check ───
+  const storage = createStorage(env);
+  const requestId = body.requestId || request.headers.get('x-request-id') || `req-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const aiFeature = body.aiFeature || request.headers.get('x-ai-feature') || 'ai_chat';
+  const deferCommit = Boolean(body.deferCommit);
+
+  const gate = await checkAndReserveAiUsage({
+    storage,
+    userId: user.uid,
+    requestId,
+    aiFeature,
+    deferCommit,
+    env
+  });
+
+  if (!gate.allowed) {
+    return new Response(JSON.stringify({
+      code: gate.code,
+      error: gate.error,
+      entitlement: gate.entitlement
+    }), {
+      status: gate.httpStatus || 402,
+      headers: JSON_HEADERS
+    });
+  }
+
   // Ensure system prompt is present
   const messages = [...rawMessages];
   if (!messages.some(m => m.role === 'system')) {
@@ -718,6 +873,7 @@ async function handleChatRequest(request, env) {
 
   const apiKey = (env.OPENROUTER_API_KEY || '').trim();
   if (!isValidKey(apiKey)) {
+    await releaseAiUsage({ storage, userId: user.uid, requestId, status: 'FAILED' });
     return new Response(JSON.stringify({
       error: 'AI ZAYA backend configuration notice: OPENROUTER_API_KEY is not configured.'
     }), {
@@ -769,9 +925,9 @@ async function handleChatRequest(request, env) {
           const outputMod = moderateContent(cleaned);
           if (!outputMod.safe) {
             return {
-              success: true,
-              content: 'This response was filtered because it contained content that violates AI ZAYA safety policies.',
-              model: targetModel
+              success: false,
+              status: 400,
+              error: 'This response was filtered because it contained content that violates AI ZAYA safety policies.'
             };
           }
 
@@ -799,10 +955,16 @@ async function handleChatRequest(request, env) {
   // 1. Try Primary Model
   const primaryResult = await callOpenRouter(primaryModel);
   if (primaryResult.success) {
+    const updatedEnt = deferCommit
+      ? gate.entitlement
+      : await commitAiUsage({ storage, userId: user.uid, requestId, aiFeature, env });
+
     return new Response(JSON.stringify({
       response: primaryResult.content,
       model: primaryResult.model,
-      provider: 'AI ZAYA Edge'
+      provider: 'AI ZAYA Edge',
+      requestId,
+      entitlement: updatedEnt
     }), {
       headers: JSON_HEADERS
     });
@@ -812,16 +974,24 @@ async function handleChatRequest(request, env) {
   if ((primaryResult.status === 429 || primaryResult.status >= 500) && primaryModel !== fallbackModel) {
     const fallbackResult = await callOpenRouter(fallbackModel);
     if (fallbackResult.success) {
+      const updatedEnt = deferCommit
+        ? gate.entitlement
+        : await commitAiUsage({ storage, userId: user.uid, requestId, aiFeature, env });
+
       return new Response(JSON.stringify({
         response: fallbackResult.content,
         model: fallbackResult.model,
-        provider: 'AI ZAYA Edge (Smart)'
+        provider: 'AI ZAYA Edge (Smart)',
+        requestId,
+        entitlement: updatedEnt
       }), {
         headers: JSON_HEADERS
       });
     }
   }
 
+  // Failure never consumes free prompt allowance
+  await releaseAiUsage({ storage, userId: user.uid, requestId, status: 'FAILED' });
   return new Response(JSON.stringify({
     error: mapStatusToMessage(primaryResult.status, primaryResult.error)
   }), {
@@ -830,11 +1000,300 @@ async function handleChatRequest(request, env) {
   });
 }
 
+// ─────────────────────────────────────────────────────────────
+// 💳 SUBSCRIPTION, ENTITLEMENT, BILLING & ANALYTICS HANDLERS 💳
+// ─────────────────────────────────────────────────────────────
+
+async function handleGetPlans(env) {
+  const storage = createStorage(env);
+  const plans = await storage.getPlans();
+  const freePromptLimit = await storage.getConfigNumber('free_ai_prompt_limit', 2);
+  return new Response(JSON.stringify({
+    freePromptLimit,
+    plans: plans.filter(p => p.is_available !== false)
+  }), { headers: JSON_HEADERS });
+}
+
+async function handleGetEntitlement(request, env) {
+  let user;
+  try {
+    user = await authenticateRequest(request, env, { required: true });
+  } catch (err) {
+    return new Response(JSON.stringify({ code: 'AUTH_REQUIRED', error: err.message }), {
+      status: 401,
+      headers: JSON_HEADERS
+    });
+  }
+
+  const storage = createStorage(env);
+  const ent = await getOrReconcileEntitlement(storage, user.uid, env);
+  const subs = await storage.getSubscriptionsByUser(user.uid);
+  const freePromptLimit = await storage.getConfigNumber('free_ai_prompt_limit', 2);
+
+  return new Response(JSON.stringify({
+    entitlement: ent,
+    subscriptions: subs.slice(0, 5),
+    freePromptLimit
+  }), { headers: JSON_HEADERS });
+}
+
+async function handleVerifyBilling(request, env) {
+  let user;
+  try {
+    user = await authenticateRequest(request, env, { required: true });
+  } catch (err) {
+    return new Response(JSON.stringify({ code: 'AUTH_REQUIRED', error: err.message }), {
+      status: 401,
+      headers: JSON_HEADERS
+    });
+  }
+
+  const body = await request.json().catch(() => ({}));
+  const { productId, purchaseToken, isOneTime = false, priceAmountMicros, currencyCode } = body;
+  if (!productId || !purchaseToken) {
+    return new Response(JSON.stringify({ error: 'productId and purchaseToken are required.' }), {
+      status: 400,
+      headers: JSON_HEADERS
+    });
+  }
+
+  const storage = createStorage(env);
+  try {
+    const plans = await storage.getPlans();
+    const verified = await verifyWithGooglePlayApi({ productId, purchaseToken, isOneTime, env });
+    const result = await applyVerifiedSubscription({
+      storage,
+      userId: user.uid,
+      verified,
+      purchaseToken,
+      plans
+    });
+
+    await storage.logAnalytic({
+      event_name: verified.isPro ? 'subscription_purchased' : 'subscription_pending',
+      user_id: user.uid,
+      product_id: result.subscription.product_id,
+      plan_name: result.entitlement.active_plan_name,
+      revenue_micros: verified.isPro && typeof priceAmountMicros === 'number' ? priceAmountMicros : null,
+      currency_code: currencyCode || null
+    });
+
+    return new Response(JSON.stringify({
+      verified: true,
+      subscription: result.subscription,
+      entitlement: result.entitlement
+    }), { headers: JSON_HEADERS });
+  } catch (err) {
+    return new Response(JSON.stringify({
+      verified: false,
+      code: err.code || 'VERIFICATION_FAILED',
+      error: err.message
+    }), {
+      status: err.httpStatus || 400,
+      headers: JSON_HEADERS
+    });
+  }
+}
+
+async function handleRestoreBilling(request, env) {
+  let user;
+  try {
+    user = await authenticateRequest(request, env, { required: true });
+  } catch (err) {
+    return new Response(JSON.stringify({ code: 'AUTH_REQUIRED', error: err.message }), {
+      status: 401,
+      headers: JSON_HEADERS
+    });
+  }
+
+  const body = await request.json().catch(() => ({}));
+  const clientPurchases = Array.isArray(body.purchases) ? body.purchases : [];
+  const storage = createStorage(env);
+  const plans = await storage.getPlans();
+  let restoredCount = 0;
+
+  // 1. Verify any Google Play tokens queried on the device via Play Billing queryPurchasesAsync
+  for (const p of clientPurchases) {
+    if (!p?.productId || !p?.purchaseToken) continue;
+    try {
+      const verified = await verifyWithGooglePlayApi({
+        productId: p.productId,
+        purchaseToken: p.purchaseToken,
+        isOneTime: Boolean(p.isOneTime),
+        env
+      });
+      await applyVerifiedSubscription({
+        storage,
+        userId: user.uid,
+        verified,
+        purchaseToken: p.purchaseToken,
+        plans
+      });
+      if (verified.isPro) restoredCount += 1;
+    } catch {
+      // Continue checking remaining purchases
+    }
+  }
+
+  // 2. Also re-verify backend-stored tokens belonging to this authenticated user (handles device switch / reinstall)
+  if (restoredCount === 0) {
+    const existingSubs = await storage.getSubscriptionsByUser(user.uid);
+    for (const sub of existingSubs) {
+      if (isStatusProActive(sub.subscription_status, sub.expires_at)) {
+        const priv = await storage.getPrivateToken(sub.purchase_token_reference);
+        if (priv?.raw_purchase_token) {
+          try {
+            const verified = await verifyWithGooglePlayApi({
+              productId: sub.product_id,
+              purchaseToken: priv.raw_purchase_token,
+              isOneTime: sub.product_id.includes('lifetime'),
+              env
+            });
+            await applyVerifiedSubscription({
+              storage,
+              userId: user.uid,
+              verified,
+              purchaseToken: priv.raw_purchase_token,
+              plans
+            });
+            if (verified.isPro) restoredCount += 1;
+          } catch {
+            // Ignore unverified historical records
+          }
+        }
+      }
+    }
+  }
+
+  const ent = await getOrReconcileEntitlement(storage, user.uid, env);
+  return new Response(JSON.stringify({
+    restored: Boolean(ent.is_pro),
+    restoredCount,
+    entitlement: ent
+  }), { headers: JSON_HEADERS });
+}
+
+async function handleRtdnPush(request, url, env) {
+  if (env.RTDN_WEBHOOK_SECRET) {
+    const token = url.searchParams.get('token') || request.headers.get('x-rtdn-secret');
+    if (token !== env.RTDN_WEBHOOK_SECRET) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: JSON_HEADERS });
+    }
+  }
+  const pubsubBody = await request.json().catch(() => null);
+  if (!pubsubBody) {
+    return new Response(JSON.stringify({ error: 'Invalid RTDN payload' }), { status: 400, headers: JSON_HEADERS });
+  }
+  const storage = createStorage(env);
+  try {
+    const outcome = await processRtdnNotification({ storage, pubsubBody, env });
+    return new Response(JSON.stringify({ ok: true, ...outcome }), { headers: JSON_HEADERS });
+  } catch (err) {
+    return new Response(JSON.stringify({ ok: false, error: err.message }), { status: 400, headers: JSON_HEADERS });
+  }
+}
+
+async function handleCompleteAiJob(request, env) {
+  let user;
+  try {
+    user = await authenticateRequest(request, env, { required: true });
+  } catch (err) {
+    return new Response(JSON.stringify({ code: 'AUTH_REQUIRED', error: err.message }), {
+      status: 401,
+      headers: JSON_HEADERS
+    });
+  }
+  const body = await request.json().catch(() => ({}));
+  const { requestId, aiFeature } = body;
+  if (!requestId) {
+    return new Response(JSON.stringify({ error: 'requestId is required.' }), { status: 400, headers: JSON_HEADERS });
+  }
+  const storage = createStorage(env);
+  const ent = await commitAiUsage({ storage, userId: user.uid, requestId, aiFeature: aiFeature || 'ai_job', env });
+  return new Response(JSON.stringify({ completed: true, entitlement: ent }), { headers: JSON_HEADERS });
+}
+
+async function handleCancelAiJob(request, env) {
+  let user;
+  try {
+    user = await authenticateRequest(request, env, { required: true });
+  } catch (err) {
+    return new Response(JSON.stringify({ code: 'AUTH_REQUIRED', error: err.message }), {
+      status: 401,
+      headers: JSON_HEADERS
+    });
+  }
+  const body = await request.json().catch(() => ({}));
+  const { requestId, reason } = body;
+  if (!requestId) {
+    return new Response(JSON.stringify({ error: 'requestId is required.' }), { status: 400, headers: JSON_HEADERS });
+  }
+  const storage = createStorage(env);
+  await releaseAiUsage({ storage, userId: user.uid, requestId, status: reason || 'CANCELED' });
+  const ent = await getOrReconcileEntitlement(storage, user.uid, env);
+  return new Response(JSON.stringify({ released: true, entitlement: ent }), { headers: JSON_HEADERS });
+}
+
+async function handleTrackSubscriptionAnalytic(request, env) {
+  const user = await authenticateRequest(request, env, { required: false }).catch(() => ({ uid: null }));
+  const body = await request.json().catch(() => ({}));
+  if (!body?.eventName) {
+    return new Response(JSON.stringify({ error: 'eventName is required.' }), { status: 400, headers: JSON_HEADERS });
+  }
+  const storage = createStorage(env);
+  await storage.logAnalytic({
+    event_name: String(body.eventName).slice(0, 64),
+    user_id: user.uid || null,
+    product_id: body.productId || null,
+    plan_name: body.planName || null,
+    ai_feature: body.aiFeature || null,
+    revenue_micros: typeof body.revenueMicros === 'number' ? body.revenueMicros : null,
+    currency_code: body.currencyCode || null,
+    metadata: body.metadata || null
+  });
+  return new Response(JSON.stringify({ tracked: true }), { headers: JSON_HEADERS });
+}
+
+async function handleGetSubscriptionAnalytics(request, env) {
+  const user = await authenticateRequest(request, env, { required: true }).catch(() => null);
+  const adminKey = request.headers.get('x-admin-key');
+  const isAuthorizedAdmin =
+    (user && user.role === 'admin') ||
+    (env.ADMIN_API_KEY && adminKey === env.ADMIN_API_KEY);
+  if (!isAuthorizedAdmin) {
+    return new Response(JSON.stringify({ error: 'Admin access required.' }), { status: 403, headers: JSON_HEADERS });
+  }
+  const storage = createStorage(env);
+  const summary = await storage.getAnalyticsSummary();
+  return new Response(JSON.stringify(summary), { headers: JSON_HEADERS });
+}
+
+async function handleAdminUpsertPlan(request, env) {
+  const user = await authenticateRequest(request, env, { required: true }).catch(() => null);
+  const adminKey = request.headers.get('x-admin-key');
+  const isAuthorizedAdmin =
+    (user && user.role === 'admin') ||
+    (env.ADMIN_API_KEY && adminKey === env.ADMIN_API_KEY);
+  if (!isAuthorizedAdmin) {
+    return new Response(JSON.stringify({ error: 'Admin access required.' }), { status: 403, headers: JSON_HEADERS });
+  }
+  const body = await request.json().catch(() => ({}));
+  if (!body?.id || !body?.product_id || !body?.plan_name || !body?.billing_period) {
+    return new Response(JSON.stringify({ error: 'id, product_id, plan_name, and billing_period are required.' }), {
+      status: 400,
+      headers: JSON_HEADERS
+    });
+  }
+  const storage = createStorage(env);
+  const saved = await storage.upsertPlan(body);
+  return new Response(JSON.stringify({ saved: true, plan: saved }), { headers: JSON_HEADERS });
+}
+
 /**
  * Quick Text Generator Endpoint
  */
 async function handleTextGenerate(request, env) {
-  const { prompt } = await request.json().catch(() => ({}));
+  const { prompt, requestId, aiFeature, deferCommit } = await request.json().catch(() => ({}));
   if (!prompt) {
     return new Response(JSON.stringify({ error: 'Prompt is required.' }), {
       status: 400,
@@ -859,6 +1318,9 @@ async function handleTextGenerate(request, env) {
     method: 'POST',
     headers: request.headers,
     body: JSON.stringify({
+      requestId,
+      aiFeature: aiFeature || 'text_writer',
+      deferCommit: Boolean(deferCommit),
       messages: [
         { role: 'user', content: prompt }
       ]

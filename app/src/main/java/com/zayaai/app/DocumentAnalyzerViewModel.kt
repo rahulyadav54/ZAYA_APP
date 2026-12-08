@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import android.content.Context
 import android.net.Uri
@@ -191,8 +191,11 @@ Follow these rules:
 
                 analysisResult = AIService.generate(
                     prompt = truncatedText,
-                    systemPrompt = systemPrompt
+                    systemPrompt = systemPrompt,
+                    feature = AIUsageFeature.DOCUMENT_ANALYZER
                 )
+            } catch (e: UpgradeRequiredException) {
+                errorMessage = e.message
             } catch (e: Exception) {
                 errorMessage = "Analysis failed: ${e.localizedMessage ?: "Unknown error"}"
             } finally {
@@ -232,8 +235,11 @@ If the answer is not in the document, say so. Use markdown formatting for clarit
 
                 analysisResult = AIService.generate(
                     prompt = truncatedPrompt,
-                    systemPrompt = systemPrompt
+                    systemPrompt = systemPrompt,
+                    feature = AIUsageFeature.DOCUMENT_ANALYZER
                 )
+            } catch (e: UpgradeRequiredException) {
+                errorMessage = e.message
             } catch (e: Exception) {
                 errorMessage = "Failed to answer: ${e.localizedMessage ?: "Unknown error"}"
             } finally {

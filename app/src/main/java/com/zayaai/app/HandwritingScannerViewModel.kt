@@ -201,8 +201,11 @@ class HandwritingScannerViewModel : ViewModel() {
                         try {
                             AIService.generate(
                                 prompt = "Convert this recognized handwritten math into clean readable math and LaTeX:\n\n$combined",
-                                systemPrompt = "You are a mathematical handwriting formatter. Output clean readable equations and LaTeX."
+                                systemPrompt = "You are a mathematical handwriting formatter. Output clean readable equations and LaTeX.",
+                                feature = AIUsageFeature.HANDWRITING_MATH
                             )
+                        } catch (_: UpgradeRequiredException) {
+                            combined
                         } catch (_: Exception) {
                             combined
                         }

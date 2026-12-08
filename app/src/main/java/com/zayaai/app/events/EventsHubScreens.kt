@@ -170,7 +170,7 @@ fun EventsHubScreen(
 
                             contentDescription = "Back",
 
-                            tint = if (isDark) Color.White else Color(0xFF0F172A),
+                            tint = if (isDark) Color.White else Color(0xFF252B27),
 
                             modifier = Modifier.size(24.dp)
 
@@ -200,7 +200,7 @@ fun EventsHubScreen(
 
                             ),
 
-                            color = if (isDark) Color.White else Color(0xFF0F172A),
+                            color = if (isDark) Color.White else Color(0xFF252B27),
 
                             maxLines = 1,
 
@@ -220,7 +220,7 @@ fun EventsHubScreen(
 
                             ),
 
-                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                             maxLines = 1,
 
@@ -248,7 +248,7 @@ fun EventsHubScreen(
 
                             .clip(CircleShape)
 
-                            .background(if (isDark) Color(0xFF1E2138) else Color(0xFFF1F5F9))
+                            .background(if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                     ) {
 
@@ -258,7 +258,7 @@ fun EventsHubScreen(
 
                             contentDescription = "Attendance Scanner",
 
-                            tint = Color(0xFF7C3AED),
+                            tint = Color(0xFFC65A32),
 
                             modifier = Modifier.size(20.dp)
 
@@ -284,7 +284,7 @@ fun EventsHubScreen(
 
                             .clip(CircleShape)
 
-                            .background(if (isDark) Color(0xFF1E2138) else Color(0xFFF1F5F9))
+                            .background(if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
 
                     ) {
 
@@ -314,7 +314,7 @@ fun EventsHubScreen(
 
                     containerColor = if (isDark) Color(0xFF0F111E) else Color(0xFFFFFFFF),
 
-                    contentColor = Color(0xFF7C3AED),
+                    contentColor = Color(0xFFC65A32),
 
                     indicator = { tabPositions ->
 
@@ -322,7 +322,7 @@ fun EventsHubScreen(
 
                             Modifier.tabIndicatorOffset(tabPositions[selectedTab]),
 
-                            color = Color(0xFF7C3AED),
+                            color = Color(0xFFC65A32),
 
                             height = 3.dp
 
@@ -332,7 +332,7 @@ fun EventsHubScreen(
 
                     divider = {
 
-                        HorizontalDivider(color = if (isDark) Color(0xFF232544) else Color(0xFFE2E8F0))
+                        HorizontalDivider(color = if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3))
 
                     }
 
@@ -358,11 +358,11 @@ fun EventsHubScreen(
 
                                     color = if (selectedTab == index) {
 
-                                        if (isDark) Color(0xFFA5B4FC) else Color(0xFF6366F1)
+                                        if (isDark) Color(0xFFA5B4FC) else Color(0xFFE88A63)
 
                                     } else {
 
-                                        if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                                        if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
 
                                     }
 
@@ -380,7 +380,7 @@ fun EventsHubScreen(
 
         },
 
-        containerColor = if (isDark) Color(0xFF0B0C16) else Color(0xFFF8FAFC)
+        containerColor = if (isDark) Color(0xFF141614) else Color(0xFFF8F4EC)
 
     ) { padding ->
 
@@ -526,7 +526,7 @@ fun EventsHubScreen(
 
                 color = if (isDark) Color(0xFF141629) else Color.White,
 
-                border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                 modifier = Modifier.fillMaxWidth().padding(16.dp)
 
@@ -554,13 +554,13 @@ fun EventsHubScreen(
 
                                     .clip(CircleShape)
 
-                                    .background(Color(0xFF7C3AED).copy(alpha = 0.15f)),
+                                    .background(Color(0xFFC65A32).copy(alpha = 0.15f)),
 
                                 contentAlignment = Alignment.Center
 
                             ) {
 
-                                Icon(Icons.Rounded.Campaign, contentDescription = null, tint = Color(0xFF7C3AED), modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.Campaign, contentDescription = null, tint = Color(0xFFC65A32), modifier = Modifier.size(18.dp))
 
                             }
 
@@ -568,9 +568,9 @@ fun EventsHubScreen(
 
                             Column {
 
-                                Text("Live Announcements", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                Text("Live Announcements", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (isDark) Color.White else Color(0xFF252B27))
 
-                                Text("Real-time alerts from organizers", fontSize = 11.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                                Text("Real-time alerts from organizers", fontSize = 11.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D))
 
                             }
 
@@ -594,7 +594,7 @@ fun EventsHubScreen(
 
                         Box(modifier = Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
 
-                            CircularProgressIndicator(color = Color(0xFF7C3AED), modifier = Modifier.size(28.dp))
+                            CircularProgressIndicator(color = Color(0xFFC65A32), modifier = Modifier.size(28.dp))
 
                         }
 
@@ -604,7 +604,7 @@ fun EventsHubScreen(
 
                             shape = RoundedCornerShape(12.dp),
 
-                            color = if (isDark) Color(0xFF191C36) else Color(0xFFF8FAFC),
+                            color = if (isDark) Color(0xFF191C36) else Color(0xFFF8F4EC),
 
                             modifier = Modifier.fillMaxWidth()
 
@@ -612,11 +612,11 @@ fun EventsHubScreen(
 
                             Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
 
-                                Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = Color(0xFF7C3AED), modifier = Modifier.size(28.dp))
+                                Icon(Icons.Rounded.NotificationsActive, contentDescription = null, tint = Color(0xFFC65A32), modifier = Modifier.size(28.dp))
 
                                 Spacer(modifier = Modifier.height(8.dp))
 
-                                Text("No New Announcements", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (isDark) Color.White else Color(0xFF1E293B))
+                                Text("No New Announcements", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -654,9 +654,9 @@ fun EventsHubScreen(
 
                                     shape = RoundedCornerShape(12.dp),
 
-                                    color = if (isDark) Color(0xFF191C36) else Color(0xFFF8FAFC),
+                                    color = if (isDark) Color(0xFF191C36) else Color(0xFFF8F4EC),
 
-                                    border = BorderStroke(1.dp, if (isDark) Color(0xFF282C4C) else Color(0xFFE2E8F0)),
+                                    border = BorderStroke(1.dp, if (isDark) Color(0xFF282C4C) else Color(0xFFE9E0D3)),
 
                                     modifier = Modifier.fillMaxWidth()
 
@@ -674,7 +674,7 @@ fun EventsHubScreen(
 
                                         ) {
 
-                                            Text(ann.title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                            Text(ann.title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                             if (ann.priority == "High") {
 
@@ -718,7 +718,7 @@ fun EventsHubScreen(
 
                         modifier = Modifier.fillMaxWidth(),
 
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC65A32)),
 
                         shape = RoundedCornerShape(12.dp)
 
@@ -818,9 +818,9 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                     shape = RoundedCornerShape(14.dp),
 
-                    color = if (isDark) Color(0xFF16182B) else Color(0xFFFFFFFF),
+                    color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-                    border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                    border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                     shadowElevation = if (isDark) 0.dp else 1.dp,
 
@@ -842,7 +842,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                             contentDescription = "Search",
 
-                            tint = Color(0xFF7C3AED),
+                            tint = Color(0xFFC65A32),
 
                             modifier = Modifier.size(20.dp)
 
@@ -864,7 +864,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
 
-                                    color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                                    color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
 
                                 )
 
@@ -880,7 +880,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                                 unfocusedIndicatorColor = Color.Transparent,
 
-                                cursorColor = Color(0xFF7C3AED)
+                                cursorColor = Color(0xFFC65A32)
 
                             ),
 
@@ -900,7 +900,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                                     contentDescription = "Clear",
 
-                                    tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                                    tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                                     modifier = Modifier.size(16.dp)
 
@@ -944,9 +944,9 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                             colors = FilterChipDefaults.filterChipColors(
 
-                                selectedContainerColor = Color(0xFF7C3AED).copy(alpha = 0.2f),
+                                selectedContainerColor = Color(0xFFC65A32).copy(alpha = 0.2f),
 
-                                selectedLabelColor = Color(0xFF7C3AED)
+                                selectedLabelColor = Color(0xFFC65A32)
 
                             ),
 
@@ -956,7 +956,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                                 selected = isSelected,
 
-                                borderColor = if (isSelected) Color(0xFF7C3AED) else if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)
+                                borderColor = if (isSelected) Color(0xFFC65A32) else if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)
 
                             )
 
@@ -994,11 +994,11 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                         color = if (isSelected) {
 
-                            Color(0xFF7C3AED)
+                            Color(0xFFC65A32)
 
                         } else {
 
-                            if (isDark) Color(0xFF16182B) else Color(0xFFFFFFFF)
+                            if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF)
 
                         },
 
@@ -1006,7 +1006,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                             1.dp,
 
-                            if (isSelected) Color(0xFF7C3AED) else if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)
+                            if (isSelected) Color(0xFFC65A32) else if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)
 
                         ),
 
@@ -1082,7 +1082,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                                color = if (isDark) Color.White else Color(0xFF0F172A)
+                                color = if (isDark) Color.White else Color(0xFF252B27)
 
                             )
 
@@ -1146,7 +1146,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                    color = if (isDark) Color.White else Color(0xFF0F172A)
+                    color = if (isDark) Color.White else Color(0xFF252B27)
 
                 )
 
@@ -1158,7 +1158,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                     style = MaterialTheme.typography.labelSmall,
 
-                    color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                    color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
 
                 )
 
@@ -1220,7 +1220,7 @@ private fun ExploreEventsTab(viewModel: EventsViewModel) {
 
                             fontSize = 12.sp,
 
-                            color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                            color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
 
                         )
 
@@ -1316,7 +1316,7 @@ private fun SavedEventsTab(viewModel: EventsViewModel) {
 
                     fontSize = 17.sp,
 
-                    color = if (isDark) Color.White else Color(0xFF0F172A)
+                    color = if (isDark) Color.White else Color(0xFF252B27)
 
                 )
 
@@ -1328,7 +1328,7 @@ private fun SavedEventsTab(viewModel: EventsViewModel) {
 
                     fontSize = 12.5.sp,
 
-                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                     textAlign = TextAlign.Center
 
@@ -1410,7 +1410,7 @@ private fun MyEventsTab(viewModel: EventsViewModel) {
 
                     contentDescription = null,
 
-                    tint = Color(0xFF7C3AED).copy(alpha = 0.6f),
+                    tint = Color(0xFFC65A32).copy(alpha = 0.6f),
 
                     modifier = Modifier.size(54.dp)
 
@@ -1426,7 +1426,7 @@ private fun MyEventsTab(viewModel: EventsViewModel) {
 
                     fontSize = 17.sp,
 
-                    color = if (isDark) Color.White else Color(0xFF0F172A)
+                    color = if (isDark) Color.White else Color(0xFF252B27)
 
                 )
 
@@ -1438,7 +1438,7 @@ private fun MyEventsTab(viewModel: EventsViewModel) {
 
                     fontSize = 12.5.sp,
 
-                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                     textAlign = TextAlign.Center
 
@@ -1508,9 +1508,9 @@ private fun CertificatesTab(viewModel: EventsViewModel) {
 
                 shape = RoundedCornerShape(14.dp),
 
-                color = if (isDark) Color(0xFF16182B) else Color(0xFFF1F5F9),
+                color = if (isDark) Color(0xFF1D201D) else Color(0xFFF1F5F9),
 
-                border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                 modifier = Modifier.fillMaxWidth()
 
@@ -1562,7 +1562,7 @@ private fun CertificatesTab(viewModel: EventsViewModel) {
 
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
 
-                            color = if (isDark) Color.White else Color(0xFF0F172A)
+                            color = if (isDark) Color.White else Color(0xFF252B27)
 
                         )
 
@@ -1572,7 +1572,7 @@ private fun CertificatesTab(viewModel: EventsViewModel) {
 
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
 
-                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
 
                         )
 
@@ -1632,9 +1632,9 @@ private fun FeaturedEventHeroCard(
 
         shape = RoundedCornerShape(18.dp),
 
-        color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+        color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E3258) else Color(0xFFE2E8F0)),
+        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E3258) else Color(0xFFE9E0D3)),
 
         shadowElevation = if (isDark) 0.dp else 2.dp,
 
@@ -1664,7 +1664,7 @@ private fun FeaturedEventHeroCard(
 
                         Brush.linearGradient(
 
-                            listOf(Color(0xFF7C3AED), Color(0xFF6366F1), Color(0xFF38BDF8))
+                            listOf(Color(0xFFC65A32), Color(0xFFE88A63), Color(0xFFD5AD69))
 
                         )
 
@@ -1804,7 +1804,7 @@ private fun FeaturedEventHeroCard(
 
                             text = "Prize: ${event.prizePool}",
 
-                            color = Color(0xFF0F172A),
+                            color = Color(0xFF252B27),
 
                             fontSize = 11.sp,
 
@@ -1830,7 +1830,7 @@ private fun FeaturedEventHeroCard(
 
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                    color = if (isDark) Color.White else Color(0xFF0F172A),
+                    color = if (isDark) Color.White else Color(0xFF252B27),
 
                     maxLines = 2,
 
@@ -1846,7 +1846,7 @@ private fun FeaturedEventHeroCard(
 
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
 
-                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                     maxLines = 1
 
@@ -1856,7 +1856,7 @@ private fun FeaturedEventHeroCard(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                HorizontalDivider(color = if (isDark) Color(0xFF232544) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF343833) else Color(0xFFF1F5F9))
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -1880,7 +1880,7 @@ private fun FeaturedEventHeroCard(
 
                             contentDescription = null,
 
-                            tint = Color(0xFF7C3AED),
+                            tint = Color(0xFFC65A32),
 
                             modifier = Modifier.size(13.dp)
 
@@ -1970,7 +1970,7 @@ private fun EventCard(
 
         color = if (isDark) Color(0xFF141629) else Color(0xFFFFFFFF),
 
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF232644) else Color(0xFFE2E8F0)),
+        border = BorderStroke(1.dp, if (isDark) Color(0xFF232644) else Color(0xFFE9E0D3)),
 
         shadowElevation = if (isDark) 0.dp else 1.dp,
 
@@ -2040,7 +2040,7 @@ private fun EventCard(
 
                             .background(
 
-                                Brush.linearGradient(listOf(Color(0xFF7C3AED), Color(0xFF6366F1)))
+                                Brush.linearGradient(listOf(Color(0xFFC65A32), Color(0xFFE88A63)))
 
                             ),
 
@@ -2090,7 +2090,7 @@ private fun EventCard(
 
                                     .clip(RoundedCornerShape(4.dp))
 
-                                    .background(Color(0xFF7C3AED).copy(alpha = 0.15f))
+                                    .background(Color(0xFFC65A32).copy(alpha = 0.15f))
 
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
 
@@ -2102,7 +2102,7 @@ private fun EventCard(
 
                                     fontSize = 10.sp,
 
-                                    color = Color(0xFF7C3AED),
+                                    color = Color(0xFFC65A32),
 
                                     fontWeight = FontWeight.Bold
 
@@ -2154,7 +2154,7 @@ private fun EventCard(
 
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                            color = if (isDark) Color.White else Color(0xFF0F172A),
+                            color = if (isDark) Color.White else Color(0xFF252B27),
 
                             maxLines = 2,
 
@@ -2168,7 +2168,7 @@ private fun EventCard(
 
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
 
-                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
 
                         )
 
@@ -2192,7 +2192,7 @@ private fun EventCard(
 
                         contentDescription = "Save",
 
-                        tint = if (isBookmarked) Color(0xFFF59E0B) else if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8),
+                        tint = if (isBookmarked) Color(0xFFF59E0B) else if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8),
 
                         modifier = Modifier.size(20.dp)
 
@@ -2240,7 +2240,7 @@ private fun EventCard(
 
                             contentDescription = null,
 
-                            tint = Color(0xFF7C3AED),
+                            tint = Color(0xFFC65A32),
 
                             modifier = Modifier.size(13.dp)
 
@@ -2270,7 +2270,7 @@ private fun EventCard(
 
                             contentDescription = null,
 
-                            tint = Color(0xFF38BDF8),
+                            tint = Color(0xFFD5AD69),
 
                             modifier = Modifier.size(13.dp)
 
@@ -2336,7 +2336,7 @@ private fun EventCard(
 
                     text = if (event.isFree) "FREE" else "${event.currency} ${event.price}",
 
-                    color = if (event.isFree) Color(0xFF10B981) else Color(0xFF6366F1),
+                    color = if (event.isFree) Color(0xFF10B981) else Color(0xFFE88A63),
 
                     fontSize = 12.sp,
 
@@ -2376,9 +2376,9 @@ private fun MyRegistrationCard(
 
         shape = RoundedCornerShape(16.dp),
 
-        color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+        color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
         shadowElevation = if (isDark) 0.dp else 1.5.dp,
 
@@ -2404,7 +2404,7 @@ private fun MyRegistrationCard(
 
                         .clip(RoundedCornerShape(6.dp))
 
-                        .background(Color(0xFF7C3AED).copy(alpha = 0.15f))
+                        .background(Color(0xFFC65A32).copy(alpha = 0.15f))
 
                         .padding(horizontal = 8.dp, vertical = 3.dp)
 
@@ -2414,7 +2414,7 @@ private fun MyRegistrationCard(
 
                         text = registration.registrationId,
 
-                        color = Color(0xFF7C3AED),
+                        color = Color(0xFFC65A32),
 
                         fontSize = 11.sp,
 
@@ -2434,7 +2434,7 @@ private fun MyRegistrationCard(
 
                         .background(
 
-                            if (registration.attended) Color(0xFF38BDF8).copy(alpha = 0.15f)
+                            if (registration.attended) Color(0xFFD5AD69).copy(alpha = 0.15f)
 
                             else Color(0xFF10B981).copy(alpha = 0.15f)
 
@@ -2448,7 +2448,7 @@ private fun MyRegistrationCard(
 
                         text = if (registration.attended) "ATTENDED" else "CONFIRMED",
 
-                        color = if (registration.attended) Color(0xFF0284C7) else Color(0xFF10B981),
+                        color = if (registration.attended) Color(0xFF176B50) else Color(0xFF10B981),
 
                         fontSize = 10.sp,
 
@@ -2470,7 +2470,7 @@ private fun MyRegistrationCard(
 
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                color = if (isDark) Color.White else Color(0xFF0F172A)
+                color = if (isDark) Color.White else Color(0xFF252B27)
 
             )
 
@@ -2502,7 +2502,7 @@ private fun MyRegistrationCard(
 
                         fontSize = 11.5.sp,
 
-                        color = if (isDark) Color(0xFFA5B4FC) else Color(0xFF4F46E5),
+                        color = if (isDark) Color(0xFFA5B4FC) else Color(0xFF9F452A),
 
                         fontWeight = FontWeight.Medium
 
@@ -2522,7 +2522,7 @@ private fun MyRegistrationCard(
 
                 fontSize = 11.sp,
 
-                color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
 
             )
 
@@ -2566,7 +2566,7 @@ private fun MyRegistrationCard(
 
                     onClick = onViewTicket,
 
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC65A32)),
 
                     shape = RoundedCornerShape(10.dp),
 
@@ -2620,9 +2620,9 @@ private fun CertificateItemCard(
 
         shape = RoundedCornerShape(16.dp),
 
-        color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+        color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
         shadowElevation = if (isDark) 0.dp else 1.dp,
 
@@ -2686,7 +2686,7 @@ private fun CertificateItemCard(
 
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                    color = if (isDark) Color.White else Color(0xFF0F172A),
+                    color = if (isDark) Color.White else Color(0xFF252B27),
 
                     maxLines = 1,
 
@@ -2712,7 +2712,7 @@ private fun CertificateItemCard(
 
                     fontSize = 10.5.sp,
 
-                    color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                    color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
 
                 )
 
@@ -2726,7 +2726,7 @@ private fun CertificateItemCard(
 
                 contentDescription = "View",
 
-                tint = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8),
+                tint = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8),
 
                 modifier = Modifier.size(18.dp)
 
@@ -2794,7 +2794,7 @@ private fun EventBannerImage(
 
         color = Color(0xFF13152C),
 
-        border = BorderStroke(1.dp, Color(0xFF6366F1).copy(alpha = 0.35f)),
+        border = BorderStroke(1.dp, Color(0xFFE88A63).copy(alpha = 0.35f)),
 
         modifier = modifier
 
@@ -2816,7 +2816,7 @@ private fun EventBannerImage(
 
                     Brush.linearGradient(
 
-                        listOf(Color(0xFF1E1B4B), Color(0xFF2E1065), Color(0xFF0F172A))
+                        listOf(Color(0xFF1E1B4B), Color(0xFF2E1065), Color(0xFF252B27))
 
                     )
 
@@ -2876,7 +2876,7 @@ private fun EventBannerImage(
 
                             .clip(CircleShape)
 
-                            .background(Color(0xFF7C3AED).copy(alpha = 0.25f)),
+                            .background(Color(0xFFC65A32).copy(alpha = 0.25f)),
 
                         contentAlignment = Alignment.Center
 
@@ -2888,7 +2888,7 @@ private fun EventBannerImage(
 
                             contentDescription = null,
 
-                            tint = Color(0xFF38BDF8),
+                            tint = Color(0xFFD5AD69),
 
                             modifier = Modifier.size(28.dp)
 
@@ -3015,7 +3015,7 @@ private fun EventDetailsDialog(
 
             modifier = Modifier.fillMaxSize(),
 
-            color = if (isDark) Color(0xFF0B0C16) else Color(0xFFFFFFFF)
+            color = if (isDark) Color(0xFF141614) else Color(0xFFFFFFFF)
 
         ) {
 
@@ -3033,7 +3033,7 @@ private fun EventDetailsDialog(
 
                                 Brush.linearGradient(
 
-                                    listOf(Color(0xFF7C3AED), Color(0xFF6366F1), Color(0xFF06B6D4))
+                                    listOf(Color(0xFFC65A32), Color(0xFFE88A63), Color(0xFF16866A))
 
                                 )
 
@@ -3181,9 +3181,9 @@ private fun EventDetailsDialog(
 
                     Surface(
 
-                        color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+                        color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-                        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                         modifier = Modifier
 
@@ -3217,7 +3217,7 @@ private fun EventDetailsDialog(
 
                                     fontWeight = FontWeight.ExtraBold,
 
-                                    color = if (event.isFree) Color(0xFF10B981) else Color(0xFF6366F1)
+                                    color = if (event.isFree) Color(0xFF10B981) else Color(0xFFE88A63)
 
                                 )
 
@@ -3237,7 +3237,7 @@ private fun EventDetailsDialog(
 
                                     fontSize = 11.5.sp,
 
-                                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
 
                                 )
 
@@ -3347,7 +3347,7 @@ private fun EventDetailsDialog(
 
                                     onClick = { showRegistrationForm = true },
 
-                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC65A32)),
 
                                     shape = RoundedCornerShape(12.dp)
 
@@ -3409,13 +3409,13 @@ private fun EventDetailsDialog(
 
                                         .clip(CircleShape)
 
-                                        .background(Color(0xFF7C3AED).copy(alpha = 0.2f)),
+                                        .background(Color(0xFFC65A32).copy(alpha = 0.2f)),
 
                                     contentAlignment = Alignment.Center
 
                                 ) {
 
-                                    Icon(Icons.Rounded.CorporateFare, contentDescription = null, tint = Color(0xFF7C3AED), modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Rounded.CorporateFare, contentDescription = null, tint = Color(0xFFC65A32), modifier = Modifier.size(20.dp))
 
                                 }
 
@@ -3431,17 +3431,17 @@ private fun EventDetailsDialog(
 
                                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
 
-                                            color = if (isDark) Color.White else Color(0xFF0F172A)
+                                            color = if (isDark) Color.White else Color(0xFF252B27)
 
                                         )
 
                                         Spacer(modifier = Modifier.width(4.dp))
 
-                                        Icon(Icons.Rounded.Verified, contentDescription = "Verified", tint = Color(0xFF38BDF8), modifier = Modifier.size(15.dp))
+                                        Icon(Icons.Rounded.Verified, contentDescription = "Verified", tint = Color(0xFFD5AD69), modifier = Modifier.size(15.dp))
 
                                     }
 
-                                    Text("Official Organizer", fontSize = 11.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8))
+                                    Text("Official Organizer", fontSize = 11.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8))
 
                                 }
 
@@ -3455,9 +3455,9 @@ private fun EventDetailsDialog(
 
                                 shape = RoundedCornerShape(20.dp),
 
-                                color = Color(0xFF7C3AED).copy(alpha = 0.15f),
+                                color = Color(0xFFC65A32).copy(alpha = 0.15f),
 
-                                border = BorderStroke(1.dp, Color(0xFF7C3AED).copy(alpha = 0.35f)),
+                                border = BorderStroke(1.dp, Color(0xFFC65A32).copy(alpha = 0.35f)),
 
                                 modifier = Modifier
 
@@ -3475,11 +3475,11 @@ private fun EventDetailsDialog(
 
                                 ) {
 
-                                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF7C3AED), modifier = Modifier.size(15.dp))
+                                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFFC65A32), modifier = Modifier.size(15.dp))
 
                                     Spacer(modifier = Modifier.width(4.dp))
 
-                                    Text("Ask AI", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7C3AED))
+                                    Text("Ask AI", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC65A32))
 
                                 }
 
@@ -3499,9 +3499,9 @@ private fun EventDetailsDialog(
 
                             shape = RoundedCornerShape(14.dp),
 
-                            color = if (isDark) Color(0xFF14162B) else Color(0xFFF8FAFC),
+                            color = if (isDark) Color(0xFF1D201D) else Color(0xFFF8F4EC),
 
-                            border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                            border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                             modifier = Modifier.fillMaxWidth()
 
@@ -3511,15 +3511,15 @@ private fun EventDetailsDialog(
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
 
-                                    Icon(Icons.Rounded.CalendarToday, contentDescription = null, tint = Color(0xFF7C3AED), modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.CalendarToday, contentDescription = null, tint = Color(0xFFC65A32), modifier = Modifier.size(16.dp))
 
                                     Spacer(modifier = Modifier.width(8.dp))
 
                                     Column {
 
-                                        Text("Event Date & Time", fontSize = 10.5.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8))
+                                        Text("Event Date & Time", fontSize = 10.5.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8))
 
-                                        Text(dateFormat.format(Date(event.startDate)), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                        Text(dateFormat.format(Date(event.startDate)), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                     }
 
@@ -3535,7 +3535,7 @@ private fun EventDetailsDialog(
 
                                     Column {
 
-                                        Text("Registration Deadline", fontSize = 10.5.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8))
+                                        Text("Registration Deadline", fontSize = 10.5.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8))
 
                                         Text(dateFormat.format(Date(event.registrationDeadline)), fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (isDark) Color(0xFFFCA5A5) else Color(0xFFDC2626))
 
@@ -3547,15 +3547,15 @@ private fun EventDetailsDialog(
 
                                 Row(verticalAlignment = Alignment.CenterVertically) {
 
-                                    Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = Color(0xFFD5AD69), modifier = Modifier.size(16.dp))
 
                                     Spacer(modifier = Modifier.width(8.dp))
 
                                     Column {
 
-                                        Text("Venue / Platform (${event.mode})", fontSize = 10.5.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8))
+                                        Text("Venue / Platform (${event.mode})", fontSize = 10.5.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8))
 
-                                        Text(event.venue, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                        Text(event.venue, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                     }
 
@@ -3573,7 +3573,7 @@ private fun EventDetailsDialog(
 
                                         Column {
 
-                                            Text("Prize Pool & Grants", fontSize = 10.5.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8))
+                                            Text("Prize Pool & Grants", fontSize = 10.5.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8))
 
                                             Text(event.prizePool, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFFD97706))
 
@@ -3599,9 +3599,9 @@ private fun EventDetailsDialog(
 
                             shape = RoundedCornerShape(16.dp),
 
-                            color = if (isDark) Color(0xFF14162B) else Color(0xFFF8FAFC),
+                            color = if (isDark) Color(0xFF1D201D) else Color(0xFFF8F4EC),
 
-                            border = BorderStroke(1.5.dp, Color(0xFF7C3AED).copy(alpha = 0.4f)),
+                            border = BorderStroke(1.5.dp, Color(0xFFC65A32).copy(alpha = 0.4f)),
 
                             modifier = Modifier.fillMaxWidth()
 
@@ -3643,7 +3643,7 @@ private fun EventDetailsDialog(
 
                                             fontSize = 11.sp,
 
-                                            color = Color(0xFF7C3AED),
+                                            color = Color(0xFFC65A32),
 
                                             letterSpacing = 0.8.sp
 
@@ -3659,7 +3659,7 @@ private fun EventDetailsDialog(
 
                                             shape = RoundedCornerShape(8.dp),
 
-                                            color = Color(0xFF7C3AED).copy(alpha = 0.15f)
+                                            color = Color(0xFFC65A32).copy(alpha = 0.15f)
 
                                         ) {
 
@@ -3671,7 +3671,7 @@ private fun EventDetailsDialog(
 
                                                 fontSize = 11.sp,
 
-                                                color = Color(0xFF7C3AED),
+                                                color = Color(0xFFC65A32),
 
                                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
 
@@ -3767,7 +3767,7 @@ private fun EventDetailsDialog(
 
                                                 color = if (isDark) Color(0xFF1B1E38) else Color(0xFFFFFFFF),
 
-                                                border = BorderStroke(1.dp, if (isDark) Color(0xFF282C4E) else Color(0xFFE2E8F0)),
+                                                border = BorderStroke(1.dp, if (isDark) Color(0xFF282C4E) else Color(0xFFE9E0D3)),
 
                                                 modifier = Modifier.fillMaxWidth()
 
@@ -3795,7 +3795,7 @@ private fun EventDetailsDialog(
 
                                                                 fontSize = 13.sp,
 
-                                                                color = if (isDark) Color.White else Color(0xFF0F172A),
+                                                                color = if (isDark) Color.White else Color(0xFF252B27),
 
                                                                 maxLines = 1,
 
@@ -3811,7 +3811,7 @@ private fun EventDetailsDialog(
 
                                                                     shape = RoundedCornerShape(6.dp),
 
-                                                                    color = Color(0xFF6366F1).copy(alpha = 0.15f)
+                                                                    color = Color(0xFFE88A63).copy(alpha = 0.15f)
 
                                                                 ) {
 
@@ -3827,7 +3827,7 @@ private fun EventDetailsDialog(
 
                                                                         fontWeight = FontWeight.Bold,
 
-                                                                        color = Color(0xFF6366F1),
+                                                                        color = Color(0xFFE88A63),
 
                                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
 
@@ -3869,7 +3869,7 @@ private fun EventDetailsDialog(
 
                                                             fontSize = 11.5.sp,
 
-                                                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                                                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
 
                                                         )
 
@@ -3891,7 +3891,7 @@ private fun EventDetailsDialog(
 
                                                             fontWeight = FontWeight.Bold,
 
-                                                            color = Color(0xFF7C3AED)
+                                                            color = Color(0xFFC65A32)
 
                                                         )
 
@@ -3903,9 +3903,9 @@ private fun EventDetailsDialog(
 
                                                                 shape = RoundedCornerShape(8.dp),
 
-                                                                color = Color(0xFF7C3AED).copy(alpha = 0.12f),
+                                                                color = Color(0xFFC65A32).copy(alpha = 0.12f),
 
-                                                                border = BorderStroke(0.5.dp, Color(0xFF7C3AED).copy(alpha = 0.3f)),
+                                                                border = BorderStroke(0.5.dp, Color(0xFFC65A32).copy(alpha = 0.3f)),
 
                                                                 modifier = Modifier.fillMaxWidth()
 
@@ -3913,7 +3913,7 @@ private fun EventDetailsDialog(
 
                                                                 Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
 
-                                                                    Text("👑 ${reg.userName} (Leader)", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF7C3AED))
+                                                                    Text("👑 ${reg.userName} (Leader)", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFC65A32))
 
                                                                     if (reg.department.isNotBlank()) {
 
@@ -3941,7 +3941,7 @@ private fun EventDetailsDialog(
 
                                                                     color = if (isDark) Color(0xFF232746) else Color(0xFFF1F5F9),
 
-                                                                    border = BorderStroke(0.5.dp, if (isDark) Color(0xFF33385C) else Color(0xFFE2E8F0)),
+                                                                    border = BorderStroke(0.5.dp, if (isDark) Color(0xFF33385C) else Color(0xFFE9E0D3)),
 
                                                                     modifier = Modifier.fillMaxWidth()
 
@@ -3949,7 +3949,7 @@ private fun EventDetailsDialog(
 
                                                                     Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
 
-                                                                        Text("• ${m.name}", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                                                        Text("• ${m.name}", fontSize = 11.sp, fontWeight = FontWeight.Medium, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                                                         if (m.department.isNotBlank()) {
 
@@ -3999,7 +3999,7 @@ private fun EventDetailsDialog(
 
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                            color = if (isDark) Color.White else Color(0xFF0F172A)
+                            color = if (isDark) Color.White else Color(0xFF252B27)
 
                         )
 
@@ -4029,7 +4029,7 @@ private fun EventDetailsDialog(
 
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                                color = if (isDark) Color.White else Color(0xFF0F172A)
+                                color = if (isDark) Color.White else Color(0xFF252B27)
 
                             )
 
@@ -4071,7 +4071,7 @@ private fun EventDetailsDialog(
 
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                                color = if (isDark) Color.White else Color(0xFF0F172A)
+                                color = if (isDark) Color.White else Color(0xFF252B27)
 
                             )
 
@@ -4085,9 +4085,9 @@ private fun EventDetailsDialog(
 
                                         shape = RoundedCornerShape(10.dp),
 
-                                        color = if (isDark) Color(0xFF141629) else Color(0xFFF8FAFC),
+                                        color = if (isDark) Color(0xFF141629) else Color(0xFFF8F4EC),
 
-                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                                         modifier = Modifier.fillMaxWidth()
 
@@ -4101,13 +4101,13 @@ private fun EventDetailsDialog(
 
                                                     .clip(RoundedCornerShape(6.dp))
 
-                                                    .background(Color(0xFF7C3AED).copy(alpha = 0.15f))
+                                                    .background(Color(0xFFC65A32).copy(alpha = 0.15f))
 
                                                     .padding(horizontal = 8.dp, vertical = 4.dp)
 
                                             ) {
 
-                                                Text(item.time, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF7C3AED))
+                                                Text(item.time, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFC65A32))
 
                                             }
 
@@ -4115,11 +4115,11 @@ private fun EventDetailsDialog(
 
                                             Column {
 
-                                                Text(item.title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                                Text(item.title, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                                 if (item.description.isNotBlank()) {
 
-                                                    Text(item.description, fontSize = 11.5.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                                                    Text(item.description, fontSize = 11.5.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D))
 
                                                 }
 
@@ -4151,7 +4151,7 @@ private fun EventDetailsDialog(
 
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                                color = if (isDark) Color.White else Color(0xFF0F172A)
+                                color = if (isDark) Color.White else Color(0xFF252B27)
 
                             )
 
@@ -4167,9 +4167,9 @@ private fun EventDetailsDialog(
 
                                         shape = RoundedCornerShape(10.dp),
 
-                                        color = if (isDark) Color(0xFF141629) else Color(0xFFF8FAFC),
+                                        color = if (isDark) Color(0xFF141629) else Color(0xFFF8F4EC),
 
-                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                                         modifier = Modifier
 
@@ -4201,7 +4201,7 @@ private fun EventDetailsDialog(
 
                                                     fontSize = 13.sp,
 
-                                                    color = if (isDark) Color.White else Color(0xFF0F172A),
+                                                    color = if (isDark) Color.White else Color(0xFF252B27),
 
                                                     modifier = Modifier.weight(1f)
 
@@ -4213,7 +4213,7 @@ private fun EventDetailsDialog(
 
                                                     contentDescription = null,
 
-                                                    tint = Color(0xFF7C3AED)
+                                                    tint = Color(0xFFC65A32)
 
                                                 )
 
@@ -4531,7 +4531,7 @@ private fun EventRegistrationDialog(
 
             modifier = Modifier.fillMaxSize(),
 
-            color = if (isDark) Color(0xFF0B0C16) else Color(0xFFFFFFFF)
+            color = if (isDark) Color(0xFF141614) else Color(0xFFFFFFFF)
 
         ) {
 
@@ -4545,7 +4545,7 @@ private fun EventRegistrationDialog(
 
                             .fillMaxWidth()
 
-                            .background(if (isDark) Color(0xFF14162B) else Color(0xFFF8FAFC))
+                            .background(if (isDark) Color(0xFF1D201D) else Color(0xFFF8F4EC))
 
                             .statusBarsPadding()
 
@@ -4579,7 +4579,7 @@ private fun EventRegistrationDialog(
 
                                     contentDescription = "Back",
 
-                                    tint = if (isDark) Color.White else Color(0xFF0F172A)
+                                    tint = if (isDark) Color.White else Color(0xFF252B27)
 
                                 )
 
@@ -4611,7 +4611,7 @@ private fun EventRegistrationDialog(
 
                                     fontSize = 16.sp,
 
-                                    color = if (isDark) Color.White else Color(0xFF0F172A)
+                                    color = if (isDark) Color.White else Color(0xFF252B27)
 
                                 )
 
@@ -4621,7 +4621,7 @@ private fun EventRegistrationDialog(
 
                                     fontSize = 11.sp,
 
-                                    color = Color(0xFF7C3AED),
+                                    color = Color(0xFFC65A32),
 
                                     maxLines = 1,
 
@@ -4635,7 +4635,7 @@ private fun EventRegistrationDialog(
 
                                 shape = RoundedCornerShape(8.dp),
 
-                                color = Color(0xFF7C3AED).copy(alpha = 0.15f)
+                                color = Color(0xFFC65A32).copy(alpha = 0.15f)
 
                             ) {
 
@@ -4647,7 +4647,7 @@ private fun EventRegistrationDialog(
 
                                     fontSize = 11.sp,
 
-                                    color = Color(0xFF7C3AED),
+                                    color = Color(0xFFC65A32),
 
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
 
@@ -4677,9 +4677,9 @@ private fun EventRegistrationDialog(
 
                                 .clip(RoundedCornerShape(2.dp)),
 
-                            color = Color(0xFF7C3AED),
+                            color = Color(0xFFC65A32),
 
-                            trackColor = if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)
+                            trackColor = if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)
 
                         )
 
@@ -4691,9 +4691,9 @@ private fun EventRegistrationDialog(
 
                     Surface(
 
-                        color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+                        color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-                        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                         modifier = Modifier.fillMaxWidth()
 
@@ -5003,7 +5003,7 @@ private fun EventRegistrationDialog(
 
                                 enabled = !viewModel.isRegistering,
 
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC65A32)),
 
                                 shape = RoundedCornerShape(12.dp),
 
@@ -5085,7 +5085,7 @@ private fun EventRegistrationDialog(
 
                                         shape = RoundedCornerShape(14.dp),
 
-                                        color = if (isDark) Color(0xFF14162B) else Color(0xFFF1F5F9),
+                                        color = if (isDark) Color(0xFF1D201D) else Color(0xFFF1F5F9),
 
                                         modifier = Modifier.fillMaxWidth()
 
@@ -5101,7 +5101,7 @@ private fun EventRegistrationDialog(
 
                                                     .clip(RoundedCornerShape(10.dp))
 
-                                                    .background(if (isTeam) Color(0xFF7C3AED) else Color.Transparent)
+                                                    .background(if (isTeam) Color(0xFFC65A32) else Color.Transparent)
 
                                                     .clickable { isTeam = true }
 
@@ -5115,7 +5115,7 @@ private fun EventRegistrationDialog(
 
                                                     "🛡️ Team Registration",
 
-                                                    color = if (isTeam) Color.White else if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                                                    color = if (isTeam) Color.White else if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                                                     fontWeight = FontWeight.Bold,
 
@@ -5135,7 +5135,7 @@ private fun EventRegistrationDialog(
 
                                                     .clip(RoundedCornerShape(10.dp))
 
-                                                    .background(if (!isTeam) Color(0xFF7C3AED) else Color.Transparent)
+                                                    .background(if (!isTeam) Color(0xFFC65A32) else Color.Transparent)
 
                                                     .clickable { isTeam = false }
 
@@ -5149,7 +5149,7 @@ private fun EventRegistrationDialog(
 
                                                     "👤 Individual Entry",
 
-                                                    color = if (!isTeam) Color.White else if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                                                    color = if (!isTeam) Color.White else if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                                                     fontWeight = FontWeight.Bold,
 
@@ -5183,7 +5183,7 @@ private fun EventRegistrationDialog(
 
                                             fontSize = 11.5.sp,
 
-                                            color = Color(0xFF7C3AED),
+                                            color = Color(0xFFC65A32),
 
                                             letterSpacing = 1.sp
 
@@ -5217,7 +5217,7 @@ private fun EventRegistrationDialog(
 
                                             fontSize = 11.sp,
 
-                                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
 
                                         )
 
@@ -5239,7 +5239,7 @@ private fun EventRegistrationDialog(
 
                                             fontSize = 11.5.sp,
 
-                                            color = Color(0xFF7C3AED),
+                                            color = Color(0xFFC65A32),
 
                                             letterSpacing = 1.sp
 
@@ -5265,7 +5265,7 @@ private fun EventRegistrationDialog(
 
                                                     shape = RoundedCornerShape(10.dp),
 
-                                                    color = if (targetTeamSize == size) Color(0xFF7C3AED) else if (isDark) Color(0xFF1E2138) else Color(0xFFF1F5F9),
+                                                    color = if (targetTeamSize == size) Color(0xFFC65A32) else if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9),
 
                                                     modifier = Modifier
 
@@ -5291,7 +5291,7 @@ private fun EventRegistrationDialog(
 
                                                             fontSize = 16.sp,
 
-                                                            color = if (targetTeamSize == size) Color.White else if (isDark) Color.White else Color(0xFF0F172A)
+                                                            color = if (targetTeamSize == size) Color.White else if (isDark) Color.White else Color(0xFF252B27)
 
                                                         )
 
@@ -5331,7 +5331,7 @@ private fun EventRegistrationDialog(
 
                                             fontSize = 11.5.sp,
 
-                                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                                             letterSpacing = 1.sp
 
@@ -5409,9 +5409,9 @@ private fun EventRegistrationDialog(
 
                                         shape = RoundedCornerShape(16.dp),
 
-                                        color = if (isDark) Color(0xFF14162B) else Color(0xFFF8FAFC),
+                                        color = if (isDark) Color(0xFF1D201D) else Color(0xFFF8F4EC),
 
-                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                                         modifier = Modifier.fillMaxWidth()
 
@@ -5419,7 +5419,7 @@ private fun EventRegistrationDialog(
 
                                         Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
 
-                                            Text("Solo Participant Registration", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                            Text("Solo Participant Registration", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                             Text(
 
@@ -5427,7 +5427,7 @@ private fun EventRegistrationDialog(
 
                                                 fontSize = 12.sp,
 
-                                                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                                                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
 
                                             )
 
@@ -5461,7 +5461,7 @@ private fun EventRegistrationDialog(
 
                                     color = if (isDark) Color(0xFF171932) else Color(0xFFFAF5FF),
 
-                                    border = BorderStroke(1.5.dp, Color(0xFF7C3AED).copy(alpha = 0.5f)),
+                                    border = BorderStroke(1.5.dp, Color(0xFFC65A32).copy(alpha = 0.5f)),
 
                                     modifier = Modifier.fillMaxWidth()
 
@@ -5493,7 +5493,7 @@ private fun EventRegistrationDialog(
 
                                                     fontSize = 14.5.sp,
 
-                                                    color = Color(0xFF7C3AED)
+                                                    color = Color(0xFFC65A32)
 
                                                 )
 
@@ -5503,7 +5503,7 @@ private fun EventRegistrationDialog(
 
                                                 shape = RoundedCornerShape(6.dp),
 
-                                                color = Color(0xFF7C3AED)
+                                                color = Color(0xFFC65A32)
 
                                             ) {
 
@@ -5709,7 +5709,7 @@ private fun EventRegistrationDialog(
 
                                                 Spacer(modifier = Modifier.width(4.dp))
 
-                                                Text("Copy College to all teammates", fontSize = 11.sp, color = Color(0xFF7C3AED))
+                                                Text("Copy College to all teammates", fontSize = 11.sp, color = Color(0xFFC65A32))
 
                                             }
 
@@ -5739,9 +5739,9 @@ private fun EventRegistrationDialog(
 
                                         shape = RoundedCornerShape(16.dp),
 
-                                        color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+                                        color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                                         modifier = Modifier.fillMaxWidth()
 
@@ -5765,7 +5765,7 @@ private fun EventRegistrationDialog(
 
                                                     Spacer(modifier = Modifier.width(6.dp))
 
-                                                    Text("Member $memberNum", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                                    Text("Member $memberNum", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                                 }
 
@@ -6051,7 +6051,7 @@ private fun EventRegistrationDialog(
 
                                     fontSize = 11.5.sp,
 
-                                    color = Color(0xFF7C3AED),
+                                    color = Color(0xFFC65A32),
 
                                     letterSpacing = 1.sp
 
@@ -6065,7 +6065,7 @@ private fun EventRegistrationDialog(
 
                                     fontSize = 11.5.sp,
 
-                                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
 
                                 )
 
@@ -6083,9 +6083,9 @@ private fun EventRegistrationDialog(
 
                                     shape = RoundedCornerShape(12.dp),
 
-                                    color = if (isSelected) Color(0xFF7C3AED).copy(alpha = 0.12f) else if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+                                    color = if (isSelected) Color(0xFFC65A32).copy(alpha = 0.12f) else if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-                                    border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) Color(0xFF7C3AED) else if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                                    border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, if (isSelected) Color(0xFFC65A32) else if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                                     modifier = Modifier
 
@@ -6157,7 +6157,7 @@ private fun EventRegistrationDialog(
 
                                                 fontSize = 13.5.sp,
 
-                                                color = if (isSelected) Color(0xFF7C3AED) else if (isDark) Color.White else Color(0xFF0F172A)
+                                                color = if (isSelected) Color(0xFFC65A32) else if (isDark) Color.White else Color(0xFF252B27)
 
                                             )
 
@@ -6167,7 +6167,7 @@ private fun EventRegistrationDialog(
 
                                         if (isSelected) {
 
-                                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color(0xFF7C3AED), modifier = Modifier.size(20.dp))
+                                            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Color(0xFFC65A32), modifier = Modifier.size(20.dp))
 
                                         }
 
@@ -6227,7 +6227,7 @@ private fun EventRegistrationDialog(
 
                                     fontSize = 11.5.sp,
 
-                                    color = Color(0xFF7C3AED),
+                                    color = Color(0xFFC65A32),
 
                                     letterSpacing = 1.sp
 
@@ -6241,7 +6241,7 @@ private fun EventRegistrationDialog(
 
                                     fontSize = 11.5.sp,
 
-                                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
 
                                 )
 
@@ -6413,7 +6413,7 @@ private fun EventRegistrationDialog(
 
                                     fontSize = 11.5.sp,
 
-                                    color = Color(0xFF7C3AED),
+                                    color = Color(0xFFC65A32),
 
                                     letterSpacing = 1.sp
 
@@ -6431,9 +6431,9 @@ private fun EventRegistrationDialog(
 
                                     shape = RoundedCornerShape(16.dp),
 
-                                    color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+                                    color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-                                    border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                                    border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                                     modifier = Modifier.fillMaxWidth()
 
@@ -6459,13 +6459,13 @@ private fun EventRegistrationDialog(
 
                                                 fontSize = 15.sp,
 
-                                                color = if (isDark) Color.White else Color(0xFF0F172A)
+                                                color = if (isDark) Color.White else Color(0xFF252B27)
 
                                             )
 
                                             TextButton(onClick = { currentStep = 1 }) {
 
-                                                Text("Edit", fontSize = 12.sp, color = Color(0xFF7C3AED), fontWeight = FontWeight.Bold)
+                                                Text("Edit", fontSize = 12.sp, color = Color(0xFFC65A32), fontWeight = FontWeight.Bold)
 
                                             }
 
@@ -6479,7 +6479,7 @@ private fun EventRegistrationDialog(
 
                                                 shape = RoundedCornerShape(6.dp),
 
-                                                color = Color(0xFF7C3AED).copy(alpha = 0.15f)
+                                                color = Color(0xFFC65A32).copy(alpha = 0.15f)
 
                                             ) {
 
@@ -6491,7 +6491,7 @@ private fun EventRegistrationDialog(
 
                                                     fontWeight = FontWeight.Bold,
 
-                                                    color = Color(0xFF7C3AED),
+                                                    color = Color(0xFFC65A32),
 
                                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
 
@@ -6547,9 +6547,9 @@ private fun EventRegistrationDialog(
 
                                     shape = RoundedCornerShape(16.dp),
 
-                                    color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+                                    color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-                                    border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                                    border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                                     modifier = Modifier.fillMaxWidth()
 
@@ -6575,13 +6575,13 @@ private fun EventRegistrationDialog(
 
                                                 fontSize = 14.sp,
 
-                                                color = if (isDark) Color.White else Color(0xFF0F172A)
+                                                color = if (isDark) Color.White else Color(0xFF252B27)
 
                                             )
 
                                             TextButton(onClick = { currentStep = 2 }) {
 
-                                                Text("Edit", fontSize = 12.sp, color = Color(0xFF7C3AED), fontWeight = FontWeight.Bold)
+                                                Text("Edit", fontSize = 12.sp, color = Color(0xFFC65A32), fontWeight = FontWeight.Bold)
 
                                             }
 
@@ -6595,7 +6595,7 @@ private fun EventRegistrationDialog(
 
                                             shape = RoundedCornerShape(10.dp),
 
-                                            color = Color(0xFF7C3AED).copy(alpha = 0.12f),
+                                            color = Color(0xFFC65A32).copy(alpha = 0.12f),
 
                                             modifier = Modifier.fillMaxWidth()
 
@@ -6605,17 +6605,17 @@ private fun EventRegistrationDialog(
 
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
 
-                                                    Text("👑 $leaderName", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF7C3AED))
+                                                    Text("👑 $leaderName", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFFC65A32))
 
                                                     Spacer(modifier = Modifier.width(6.dp))
 
-                                                    Text("(Team Leader)", fontSize = 11.sp, color = Color(0xFF7C3AED).copy(alpha = 0.8f))
+                                                    Text("(Team Leader)", fontSize = 11.sp, color = Color(0xFFC65A32).copy(alpha = 0.8f))
 
                                                 }
 
                                                 Text("📧 $leaderEmail • 📱 $leaderPhone", fontSize = 11.sp, color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569))
 
-                                                Text("🏛️ $leaderCollege • $leaderDept ($leaderYear)", fontSize = 11.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                                                Text("🏛️ $leaderCollege • $leaderDept ($leaderYear)", fontSize = 11.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D))
 
                                             }
 
@@ -6631,7 +6631,7 @@ private fun EventRegistrationDialog(
 
                                                 shape = RoundedCornerShape(10.dp),
 
-                                                color = if (isDark) Color(0xFF1E2138) else Color(0xFFF8FAFC),
+                                                color = if (isDark) Color(0xFF272B27) else Color(0xFFF8F4EC),
 
                                                 modifier = Modifier.fillMaxWidth()
 
@@ -6639,11 +6639,11 @@ private fun EventRegistrationDialog(
 
                                                 Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
 
-                                                    Text("👤 Member ${i + 2}: ${m.name}", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                                    Text("👤 Member ${i + 2}: ${m.name}", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                                     Text("📧 ${m.email} • 📱 ${m.phone}", fontSize = 11.sp, color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569))
 
-                                                    Text("🏛️ ${m.college} • ${m.department} (${m.yearOfStudy})", fontSize = 11.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                                                    Text("🏛️ ${m.college} • ${m.department} (${m.yearOfStudy})", fontSize = 11.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D))
 
                                                 }
 
@@ -6669,9 +6669,9 @@ private fun EventRegistrationDialog(
 
                                         shape = RoundedCornerShape(16.dp),
 
-                                        color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+                                        color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                                        border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                                         modifier = Modifier.fillMaxWidth()
 
@@ -6689,11 +6689,11 @@ private fun EventRegistrationDialog(
 
                                             ) {
 
-                                                Text("💡 Project Concept", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                                Text("💡 Project Concept", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                                                 TextButton(onClick = { currentStep = 4 }) {
 
-                                                    Text("Edit", fontSize = 12.sp, color = Color(0xFF7C3AED), fontWeight = FontWeight.Bold)
+                                                    Text("Edit", fontSize = 12.sp, color = Color(0xFFC65A32), fontWeight = FontWeight.Bold)
 
                                                 }
 
@@ -6701,7 +6701,7 @@ private fun EventRegistrationDialog(
 
                                             if (projectTitle.isNotBlank()) {
 
-                                                Text(projectTitle, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color(0xFF7C3AED))
+                                                Text(projectTitle, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color(0xFFC65A32))
 
                                             }
 
@@ -6713,7 +6713,7 @@ private fun EventRegistrationDialog(
 
                                             if (techStack.isNotBlank()) {
 
-                                                Text("Stack: $techStack", fontSize = 11.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                                                Text("Stack: $techStack", fontSize = 11.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D))
 
                                             }
 
@@ -6841,9 +6841,9 @@ private fun DigitalTicketDialog(
 
                 shape = RoundedCornerShape(22.dp),
 
-                color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+                color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-                border = BorderStroke(1.dp, if (isDark) Color(0xFF2E3258) else Color(0xFFE2E8F0)),
+                border = BorderStroke(1.dp, if (isDark) Color(0xFF2E3258) else Color(0xFFE9E0D3)),
 
                 shadowElevation = 8.dp,
 
@@ -6865,7 +6865,7 @@ private fun DigitalTicketDialog(
 
                             .fillMaxWidth()
 
-                            .background(Brush.linearGradient(listOf(Color(0xFF7C3AED), Color(0xFF6366F1), Color(0xFF38BDF8))))
+                            .background(Brush.linearGradient(listOf(Color(0xFFC65A32), Color(0xFFE88A63), Color(0xFFD5AD69))))
 
                             .padding(18.dp)
 
@@ -6953,9 +6953,9 @@ private fun DigitalTicketDialog(
 
                             Column {
 
-                                Text("PARTICIPANT", fontSize = 10.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
+                                Text("PARTICIPANT", fontSize = 10.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
 
-                                Text(registration.userName, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                Text(registration.userName, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                             }
 
@@ -6963,9 +6963,9 @@ private fun DigitalTicketDialog(
 
                                 Column(horizontalAlignment = Alignment.End) {
 
-                                    Text("TEAM", fontSize = 10.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
+                                    Text("TEAM", fontSize = 10.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
 
-                                    Text(registration.teamName ?: "Team ZAYA", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color(0xFF7C3AED))
+                                    Text(registration.teamName ?: "Team ZAYA", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color(0xFFC65A32))
 
                                 }
 
@@ -6987,7 +6987,7 @@ private fun DigitalTicketDialog(
 
                             Column {
 
-                                Text("COLLEGE / ORG", fontSize = 10.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
+                                Text("COLLEGE / ORG", fontSize = 10.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
 
                                 Text(registration.college, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF334155), maxLines = 1)
 
@@ -6995,7 +6995,7 @@ private fun DigitalTicketDialog(
 
                             Column(horizontalAlignment = Alignment.End) {
 
-                                Text("STATUS", fontSize = 10.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
+                                Text("STATUS", fontSize = 10.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
 
                                 Text(if (registration.attended) "CHECKED-IN" else "VALID TICKET", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF10B981))
 
@@ -7015,7 +7015,7 @@ private fun DigitalTicketDialog(
 
                                 shape = RoundedCornerShape(8.dp),
 
-                                color = Color(0xFF7C3AED).copy(alpha = 0.12f),
+                                color = Color(0xFFC65A32).copy(alpha = 0.12f),
 
                                 modifier = Modifier.fillMaxWidth()
 
@@ -7029,7 +7029,7 @@ private fun DigitalTicketDialog(
 
                                 ) {
 
-                                    Text("🎯 Track: ", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color(0xFF7C3AED))
+                                    Text("🎯 Track: ", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color(0xFFC65A32))
 
                                     Text(trackDisplay, fontSize = 11.sp, color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF334155), fontWeight = FontWeight.SemiBold)
 
@@ -7057,7 +7057,7 @@ private fun DigitalTicketDialog(
 
                                 Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
 
-                                    Text("👥 Team Roster (${registration.teamMembers.size} Members):", fontWeight = FontWeight.Bold, fontSize = 10.sp, color = Color(0xFF7C3AED))
+                                    Text("👥 Team Roster (${registration.teamMembers.size} Members):", fontWeight = FontWeight.Bold, fontSize = 10.sp, color = Color(0xFFC65A32))
 
                                     Text(registration.teamMembers.joinToString(" • "), fontSize = 10.5.sp, color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569))
 
@@ -7081,7 +7081,7 @@ private fun DigitalTicketDialog(
 
                             color = Color.White,
 
-                            border = BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                            border = BorderStroke(1.dp, Color(0xFFE9E0D3)),
 
                             modifier = Modifier.size(200.dp)
 
@@ -7103,7 +7103,7 @@ private fun DigitalTicketDialog(
 
                                 } else {
 
-                                    CircularProgressIndicator(color = Color(0xFF7C3AED), modifier = Modifier.size(32.dp))
+                                    CircularProgressIndicator(color = Color(0xFFC65A32), modifier = Modifier.size(32.dp))
 
                                 }
 
@@ -7121,7 +7121,7 @@ private fun DigitalTicketDialog(
 
                             fontSize = 11.sp,
 
-                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                             textAlign = TextAlign.Center
 
@@ -7181,7 +7181,7 @@ private fun DigitalTicketDialog(
 
                                 },
 
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC65A32)),
 
                                 shape = RoundedCornerShape(10.dp),
 
@@ -7263,7 +7263,7 @@ private fun CertificateDialog(
 
                 shape = RoundedCornerShape(20.dp),
 
-                color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+                color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
                 border = BorderStroke(2.dp, Color(0xFFF59E0B)),
 
@@ -7331,7 +7331,7 @@ private fun CertificateDialog(
 
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
 
-                        color = if (isDark) Color.White else Color(0xFF0F172A),
+                        color = if (isDark) Color.White else Color(0xFF252B27),
 
                         textAlign = TextAlign.Center
 
@@ -7347,7 +7347,7 @@ private fun CertificateDialog(
 
                         fontSize = 12.sp,
 
-                        color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                        color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
 
                     )
 
@@ -7367,7 +7367,7 @@ private fun CertificateDialog(
 
                         ),
 
-                        color = Color(0xFF7C3AED),
+                        color = Color(0xFFC65A32),
 
                         textAlign = TextAlign.Center
 
@@ -7395,7 +7395,7 @@ private fun CertificateDialog(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    HorizontalDivider(color = if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0))
+                    HorizontalDivider(color = if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3))
 
                     Spacer(modifier = Modifier.height(12.dp))
 
@@ -7411,17 +7411,17 @@ private fun CertificateDialog(
 
                         Column {
 
-                            Text("VERIFICATION ID", fontSize = 9.5.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
+                            Text("VERIFICATION ID", fontSize = 9.5.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
 
-                            Text(certificate.certificateId, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                            Text(certificate.certificateId, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                         }
 
                         Column(horizontalAlignment = Alignment.End) {
 
-                            Text("ISSUED ON", fontSize = 9.5.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
+                            Text("ISSUED ON", fontSize = 9.5.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8), fontWeight = FontWeight.Bold)
 
-                            Text(dateFormat.format(Date(certificate.issueDate)), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                            Text(dateFormat.format(Date(certificate.issueDate)), fontWeight = FontWeight.Bold, fontSize = 11.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                         }
 
@@ -7475,7 +7475,7 @@ private fun CertificateDialog(
 
                             },
 
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC65A32)),
 
                             shape = RoundedCornerShape(10.dp),
 
@@ -7537,9 +7537,9 @@ private fun OrganizerScannerDialog(
 
             shape = RoundedCornerShape(20.dp),
 
-            color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+            color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-            border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+            border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
             modifier = Modifier
 
@@ -7567,11 +7567,11 @@ private fun OrganizerScannerDialog(
 
                 ) {
 
-                    Text("Attendance Scanner", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                    Text("Attendance Scanner", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                     IconButton(onClick = onDismiss) {
 
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D))
 
                     }
 
@@ -7587,7 +7587,7 @@ private fun OrganizerScannerDialog(
 
                     fontSize = 12.sp,
 
-                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
 
                     textAlign = TextAlign.Center
 
@@ -7633,7 +7633,7 @@ private fun OrganizerScannerDialog(
 
                     },
 
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC65A32)),
 
                     shape = RoundedCornerShape(10.dp),
 
@@ -7699,7 +7699,7 @@ private fun OrganizerScannerDialog(
 
                                 )
 
-                                Text(result.message, fontSize = 12.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                                Text(result.message, fontSize = 12.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
                             }
 
@@ -7767,9 +7767,9 @@ private fun EventAiAssistantDialog(
 
             shape = RoundedCornerShape(20.dp),
 
-            color = if (isDark) Color(0xFF14162B) else Color(0xFFFFFFFF),
+            color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
 
-            border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+            border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
             modifier = Modifier
 
@@ -7813,13 +7813,13 @@ private fun EventAiAssistantDialog(
 
                                 .clip(CircleShape)
 
-                                .background(Color(0xFF7C3AED).copy(alpha = 0.2f)),
+                                .background(Color(0xFFC65A32).copy(alpha = 0.2f)),
 
                             contentAlignment = Alignment.Center
 
                         ) {
 
-                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFF7C3AED), modifier = Modifier.size(18.dp))
+                            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Color(0xFFC65A32), modifier = Modifier.size(18.dp))
 
                         }
 
@@ -7827,9 +7827,9 @@ private fun EventAiAssistantDialog(
 
                         Column {
 
-                            Text("AI Event Assistant", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (isDark) Color.White else Color(0xFF0F172A))
+                            Text("AI Event Assistant", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (isDark) Color.White else Color(0xFF252B27))
 
-                            Text("Accurate answers powered by event data", fontSize = 10.5.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                            Text("Accurate answers powered by event data", fontSize = 10.5.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D))
 
                         }
 
@@ -7839,7 +7839,7 @@ private fun EventAiAssistantDialog(
 
                     IconButton(onClick = onDismiss) {
 
-                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                        Icon(Icons.Rounded.Close, contentDescription = "Close", tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D))
 
                     }
 
@@ -7849,7 +7849,7 @@ private fun EventAiAssistantDialog(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                HorizontalDivider(color = if (isDark) Color(0xFF232544) else Color(0xFFF1F5F9))
+                HorizontalDivider(color = if (isDark) Color(0xFF343833) else Color(0xFFF1F5F9))
 
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -7873,11 +7873,11 @@ private fun EventAiAssistantDialog(
 
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
-                                CircularProgressIndicator(color = Color(0xFF7C3AED), modifier = Modifier.size(36.dp))
+                                CircularProgressIndicator(color = Color(0xFFC65A32), modifier = Modifier.size(36.dp))
 
                                 Spacer(modifier = Modifier.height(12.dp))
 
-                                Text("Analyzing event details...", fontSize = 12.5.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B))
+                                Text("Analyzing event details...", fontSize = 12.5.sp, color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D))
 
                             }
 
@@ -7893,7 +7893,7 @@ private fun EventAiAssistantDialog(
 
                                     shape = RoundedCornerShape(12.dp),
 
-                                    color = if (isDark) Color(0xFF1E2138) else Color(0xFFF1F5F9),
+                                    color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9),
 
                                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
 
@@ -7907,7 +7907,7 @@ private fun EventAiAssistantDialog(
 
                                         fontSize = 13.sp,
 
-                                        color = Color(0xFF7C3AED),
+                                        color = Color(0xFFC65A32),
 
                                         modifier = Modifier.padding(12.dp)
 
@@ -7923,7 +7923,7 @@ private fun EventAiAssistantDialog(
 
                                     text = viewModel.aiEventAnswer!!,
 
-                                    color = if (isDark) Color(0xFFF1F5F9) else Color(0xFF0F172A)
+                                    color = if (isDark) Color(0xFFF1F5F9) else Color(0xFF252B27)
 
                                 )
 
@@ -7935,7 +7935,7 @@ private fun EventAiAssistantDialog(
 
                         Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
 
-                            Text("Frequently Asked Quick Questions:", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8))
+                            Text("Frequently Asked Quick Questions:", fontWeight = FontWeight.Bold, fontSize = 12.sp, color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8))
 
                             Spacer(modifier = Modifier.height(10.dp))
 
@@ -7945,9 +7945,9 @@ private fun EventAiAssistantDialog(
 
                                     shape = RoundedCornerShape(10.dp),
 
-                                    color = if (isDark) Color(0xFF1E2138) else Color(0xFFF1F5F9),
+                                    color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9),
 
-                                    border = BorderStroke(1.dp, if (isDark) Color(0xFF282B48) else Color(0xFFE2E8F0)),
+                                    border = BorderStroke(1.dp, if (isDark) Color(0xFF2E322E) else Color(0xFFE9E0D3)),
 
                                     modifier = Modifier
 
@@ -7997,7 +7997,7 @@ private fun EventAiAssistantDialog(
 
                     shape = RoundedCornerShape(12.dp),
 
-                    color = if (isDark) Color(0xFF1E2138) else Color(0xFFF1F5F9),
+                    color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9),
 
                     modifier = Modifier.fillMaxWidth()
 
@@ -8053,7 +8053,7 @@ private fun EventAiAssistantDialog(
 
                         ) {
 
-                            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "Ask", tint = Color(0xFF7C3AED))
+                            Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = "Ask", tint = Color(0xFFC65A32))
 
                         }
 

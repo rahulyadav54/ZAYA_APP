@@ -88,6 +88,8 @@ class PPTGeneratorViewModel : ViewModel() {
         exportedFileUri = null
 
         viewModelScope.launch {
+            val jobId = java.util.UUID.randomUUID().toString()
+            var reserved = false
             try {
                 val clampedCount = slideCount.coerceIn(4, 20)
 
@@ -107,9 +109,13 @@ class PPTGeneratorViewModel : ViewModel() {
                 }
 
                 statusMessage = "Preparing your slides..."
+                reserved = true
                 val aiResponse = AIService.generate(
                     prompt = "Presentation topic: $topic",
-                    systemPrompt = systemPrompt
+                    systemPrompt = systemPrompt,
+                    feature = AIUsageFeature.PPT_GENERATOR,
+                    requestId = jobId,
+                    deferCommit = true
                 )
 
                 Log.d("PPTGenerator", "AI raw response (first 500): ${aiResponse.take(500)}")
@@ -118,9 +124,14 @@ class PPTGeneratorViewModel : ViewModel() {
                 val richSlides = enrichAndValidateSlides(parsed, topic, clampedCount)
 
                 slides = richSlides
+                AIService.completeDeferredJob(jobId, AIUsageFeature.PPT_GENERATOR)
                 statusMessage = "Your presentation is ready!"
                 Log.d("PPTGenerator", "Prepared ${richSlides.size} validated slides")
+            } catch (e: UpgradeRequiredException) {
+                statusMessage = ""
+                errorMessage = e.message
             } catch (e: Exception) {
+                if (reserved) AIService.cancelDeferredJob(jobId, "FAILED")
                 Log.e("PPTGenerator", "Error generating presentation", e)
                 statusMessage = ""
                 errorMessage = "Unable to generate presentation. Please try again."
@@ -144,7 +155,11 @@ class PPTGeneratorViewModel : ViewModel() {
                 val prompt = "Regenerate slide ${index + 1} for presentation '$currentTopic' (current title: '${current.title}'). " +
                     "Audience: $selectedAudience, Depth: $selectedDepth, Language: $selectedLanguage. " +
                     "Return ONLY a JSON array with 1 object: [{\"title\":\"...\",\"bullets\":[\"...\",\"...\",\"...\"]}]"
-                val aiResponse = AIService.generate(prompt = prompt, systemPrompt = "Output ONLY raw JSON array.")
+                val aiResponse = AIService.generate(
+                    prompt = prompt,
+                    systemPrompt = "Output ONLY raw JSON array.",
+                    feature = AIUsageFeature.PPT_GENERATOR
+                )
                 val parsed = parseSlides(aiResponse, current.title, 1)
                 val replacement = parsed.firstOrNull() ?: PPTSlide(current.title, current.bullets)
                 val updated = slides.toMutableList()
@@ -154,6 +169,8 @@ class PPTGeneratorViewModel : ViewModel() {
                 )
                 slides = updated
                 statusMessage = "Slide ${index + 1} updated!"
+            } catch (e: UpgradeRequiredException) {
+                errorMessage = e.message
             } catch (e: Exception) {
                 Log.e("PPTGenerator", "Error regenerating slide $index", e)
                 errorMessage = "Unable to regenerate slide. Please try again."

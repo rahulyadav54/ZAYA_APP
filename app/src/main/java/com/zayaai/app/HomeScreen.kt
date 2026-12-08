@@ -44,6 +44,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -128,31 +131,31 @@ fun HomeScreen(
     // Master Catalog of Redesigned Tools
     val allTools = remember {
         listOf(
-            // AI Tools
-            RedesignToolItem("ai_chat", "AI Chat", Icons.AutoMirrored.Rounded.Chat, "AI Tools", listOf(Color(0xFF8B5CF6), Color(0xFF6D28D9)), Screen.AIChat.route),
-            RedesignToolItem("image_gen", "Image Gen", Icons.Rounded.Image, "AI Tools", listOf(Color(0xFF6366F1), Color(0xFF8B5CF6)), Screen.ImageGenerator.route),
-            RedesignToolItem("code_gen", "Code Gen", Icons.Rounded.Code, "AI Tools", listOf(Color(0xFF38BDF8), Color(0xFF6366F1)), Screen.CodeGenerator.route),
-            RedesignToolItem("text_writer", "Text Writer", Icons.Rounded.EditNote, "AI Tools", listOf(Color(0xFFA855F7), Color(0xFFEC4899)), Screen.TextWriter.route),
-            RedesignToolItem("quiz_gen", "Quiz Gen", Icons.Rounded.Quiz, "AI Tools", listOf(Color(0xFF8B5CF6), Color(0xFF7C3AED)), Screen.QuizGenerator.route),
-            RedesignToolItem("doc_analyzer", "Doc Analyzer", Icons.Rounded.FindInPage, "AI Tools", listOf(Color(0xFF6366F1), Color(0xFF3B82F6)), Screen.DocumentAnalyzer.route),
-            RedesignToolItem("handwriting", "Handwriting", Icons.Rounded.Draw, "AI Tools", listOf(Color(0xFF7138E8), Color(0xFF8855F5)), Screen.HandwritingScanner.route),
+            // AI Tools (Burnt Orange, Warm Coral, Deep Terracotta, Champagne Gold)
+            RedesignToolItem("ai_chat", "AI Chat", Icons.AutoMirrored.Rounded.Chat, "AI Tools", listOf(BurntOrange, DeepTerracotta), Screen.AIChat.route),
+            RedesignToolItem("image_gen", "Image Gen", Icons.Rounded.Image, "AI Tools", listOf(WarmCoral, BurntOrange), Screen.ImageGenerator.route),
+            RedesignToolItem("code_gen", "Code Gen", Icons.Rounded.Code, "AI Tools", listOf(CharcoalText, EmeraldGreen), Screen.CodeGenerator.route),
+            RedesignToolItem("text_writer", "Text Writer", Icons.Rounded.EditNote, "AI Tools", listOf(BurntOrange, ChampagneGold), Screen.TextWriter.route),
+            RedesignToolItem("quiz_gen", "Quiz Gen", Icons.Rounded.Quiz, "AI Tools", listOf(DeepTerracotta, WarmCoral), Screen.QuizGenerator.route),
+            RedesignToolItem("doc_analyzer", "Doc Analyzer", Icons.Rounded.FindInPage, "AI Tools", listOf(BurntOrange, DeepTerracotta), Screen.DocumentAnalyzer.route),
+            RedesignToolItem("handwriting", "Handwriting", Icons.Rounded.Draw, "AI Tools", listOf(ChampagneGold, BurntOrange), Screen.HandwritingScanner.route),
 
-            // Student Tools
-            RedesignToolItem("calculator", "Scientific\nCalculator", Icons.Rounded.Calculate, "Student", listOf(Color(0xFF06B6D4), Color(0xFF3B82F6)), Screen.Calculator.route),
-            RedesignToolItem("unit_converter", "Unit\nConverter", Icons.Rounded.SwapHoriz, "Student", listOf(Color(0xFF10B981), Color(0xFF059669)), Screen.UnitConverter.route),
-            RedesignToolItem("word_counter", "Word\nCounter", Icons.Rounded.TextFields, "Student", listOf(Color(0xFF3B82F6), Color(0xFF2563EB)), Screen.WordCounter.route),
-            RedesignToolItem("dictionary", "Dictionary", Icons.AutoMirrored.Rounded.MenuBook, "Student", listOf(Color(0xFF8B5CF6), Color(0xFF6366F1)), Screen.Dictionary.route),
-            RedesignToolItem("study_planner", "Study\nPlanner", Icons.Rounded.CalendarMonth, "Student", listOf(Color(0xFFF59E0B), Color(0xFFD97706)), Screen.StudyPlanner.route),
-            RedesignToolItem("notes", "Notes", Icons.Rounded.Description, "Student", listOf(Color(0xFFEC4899), Color(0xFFBE185D)), Screen.Notes.route),
+            // Student Tools (Amber, Champagne Gold, Emerald, Terracotta)
+            RedesignToolItem("calculator", "Scientific\nCalculator", Icons.Rounded.Calculate, "Student", listOf(Color(0xFFD97706), Color(0xFFB45309)), Screen.Calculator.route),
+            RedesignToolItem("unit_converter", "Unit\nConverter", Icons.Rounded.SwapHoriz, "Student", listOf(EmeraldGreen, ForestGreen), Screen.UnitConverter.route),
+            RedesignToolItem("word_counter", "Word\nCounter", Icons.Rounded.TextFields, "Student", listOf(BurntOrange, WarmCoral), Screen.WordCounter.route),
+            RedesignToolItem("dictionary", "Dictionary", Icons.AutoMirrored.Rounded.MenuBook, "Student", listOf(ChampagneGold, Color(0xFFA67C37)), Screen.Dictionary.route),
+            RedesignToolItem("study_planner", "Study\nPlanner", Icons.Rounded.CalendarMonth, "Student", listOf(Color(0xFFF59E0B), DeepTerracotta), Screen.StudyPlanner.route),
+            RedesignToolItem("notes", "Notes", Icons.Rounded.Description, "Student", listOf(WarmCoral, DeepTerracotta), Screen.Notes.route),
 
-            // Productivity Tools
-            RedesignToolItem("todo", "To-Do List", Icons.Rounded.Checklist, "Productivity", listOf(Color(0xFF10B981), Color(0xFF047857)), Screen.ToDo.route),
-            RedesignToolItem("prompt_lib", "Prompt\nLibrary", Icons.Rounded.LibraryBooks, "Productivity", listOf(Color(0xFF8B5CF6), Color(0xFF6D28D9)), Screen.PromptLibrary.route),
-            RedesignToolItem("resume_builder", "Resume\nBuilder", Icons.Rounded.ContactPage, "Productivity", listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)), Screen.ResumeBuilder.route),
-            RedesignToolItem("startup_idea", "Startup Idea", Icons.Rounded.Lightbulb, "Productivity", listOf(Color(0xFFF59E0B), Color(0xFFB45309)), Screen.StartupIdea.route),
-            RedesignToolItem("ppt_gen", "PPT Gen", Icons.Rounded.Slideshow, "Productivity", listOf(Color(0xFF06B6D4), Color(0xFF0E7490)), Screen.PPTGenerator.route),
-            RedesignToolItem("brain_games", "Brain Games", Icons.Rounded.SportsEsports, "Creative", listOf(Color(0xFFEC4899), Color(0xFF9333EA)), Screen.BrainGames.route),
-            RedesignToolItem("events_hub", "Events Hub", Icons.Rounded.Event, "Creative", listOf(Color(0xFF7C3AED), Color(0xFF38BDF8)), Screen.EventsHub.route)
+            // Productivity Tools (Emerald, Forest Green, Champagne Gold)
+            RedesignToolItem("todo", "To-Do List", Icons.Rounded.Checklist, "Productivity", listOf(EmeraldGreen, ForestGreen), Screen.ToDo.route),
+            RedesignToolItem("prompt_lib", "Prompt\nLibrary", Icons.Rounded.LibraryBooks, "Productivity", listOf(ChampagneGold, BurntOrange), Screen.PromptLibrary.route),
+            RedesignToolItem("resume_builder", "Resume\nBuilder", Icons.Rounded.ContactPage, "Productivity", listOf(ForestGreen, EmeraldGreen), Screen.ResumeBuilder.route),
+            RedesignToolItem("startup_idea", "Startup Idea", Icons.Rounded.Lightbulb, "Productivity", listOf(ChampagneGold, Color(0xFFD97706)), Screen.StartupIdea.route),
+            RedesignToolItem("ppt_gen", "PPT Gen", Icons.Rounded.Slideshow, "Productivity", listOf(BurntOrange, ChampagneGold), Screen.PPTGenerator.route),
+            RedesignToolItem("brain_games", "Brain Games", Icons.Rounded.SportsEsports, "Creative", listOf(WarmCoral, BurntOrange), Screen.BrainGames.route),
+            RedesignToolItem("events_hub", "Events Hub", Icons.Rounded.Event, "Creative", listOf(DeepTerracotta, ChampagneGold), Screen.EventsHub.route)
         )
     }
 
@@ -180,8 +183,18 @@ fun HomeScreen(
         // ─── 1. Greeting Header ───
         item(key = "home_header") {
             Spacer(modifier = Modifier.height(4.dp))
+            val parts = greetingState.first.split(", ", limit = 2)
             Text(
-                text = greetingState.first,
+                text = buildAnnotatedString {
+                    if (parts.size == 2) {
+                        append("${parts[0]}, ")
+                        withStyle(SpanStyle(color = BurntOrange)) {
+                            append(parts[1])
+                        }
+                    } else {
+                        append(greetingState.first)
+                    }
+                },
                 style = MaterialTheme.typography.headlineMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 24.sp
@@ -494,29 +507,31 @@ private fun EventsHubBannerSlide(
                     if (isDark) {
                         Brush.horizontalGradient(
                             listOf(
-                                Color(0xFF1E113C),
-                                Color(0xFF16143A),
-                                Color(0xFF0F172A)
+                                Color(0xFF3E1D13),
+                                Color(0xFF2B1610),
+                                Color(0xFF1A1816)
                             )
                         )
                     } else {
                         Brush.horizontalGradient(
                             listOf(
-                                Color(0xFF4F46E5),
-                                Color(0xFF7C3AED),
-                                Color(0xFF9333EA)
+                                BurntOrange,
+                                DeepTerracotta,
+                                Color(0xFF7D331E)
                             )
                         )
                     }
                 )
-                .then(
-                    if (isDark) {
-                        Modifier.border(
-                            1.dp,
-                            Color(0xFF38BDF8).copy(alpha = 0.25f),
-                            RoundedCornerShape(22.dp)
+                .border(
+                    width = 1.dp,
+                    brush = Brush.horizontalGradient(
+                        listOf(
+                            ChampagneGold.copy(alpha = if (isDark) 0.45f else 0.75f),
+                            SoftGold.copy(alpha = 0.5f),
+                            ChampagneGold.copy(alpha = 0.35f)
                         )
-                    } else Modifier
+                    ),
+                    shape = RoundedCornerShape(22.dp)
                 )
                 .padding(horizontal = 18.dp, vertical = 14.dp)
         ) {
@@ -555,8 +570,8 @@ private fun EventsHubBannerSlide(
                 // CTA Button: Explore Events →
                 Surface(
                     shape = RoundedCornerShape(50.dp),
-                    color = if (isDark) Color(0xFF38BDF8).copy(alpha = 0.15f) else Color.White,
-                    border = if (isDark) BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.5f)) else null,
+                    color = if (isDark) ChampagneGold.copy(alpha = 0.16f) else WarmIvory,
+                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = if (isDark) 0.55f else 0.8f)),
                     modifier = Modifier.clip(RoundedCornerShape(50.dp))
                 ) {
                     Row(
@@ -570,12 +585,12 @@ private fun EventsHubBannerSlide(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             ),
-                            color = if (isDark) Color(0xFF38BDF8) else Color(0xFF4F46E5)
+                            color = if (isDark) SoftGold else DeepTerracotta
                         )
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = null,
-                            tint = if (isDark) Color(0xFF38BDF8) else Color(0xFF4F46E5),
+                            tint = if (isDark) ChampagneGold else BurntOrange,
                             modifier = Modifier.size(13.dp)
                         )
                     }
@@ -621,29 +636,25 @@ private fun AIChatBannerSlide(
                     if (isDark) {
                         Brush.horizontalGradient(
                             listOf(
-                                Color(0xFF26194A),
-                                Color(0xFF1B1137),
-                                Color(0xFF120C26)
+                                Color(0xFF1F2B25),
+                                Color(0xFF16211C),
+                                Color(0xFF141614)
                             )
                         )
                     } else {
                         Brush.horizontalGradient(
                             listOf(
-                                Color(0xFF7C3AED),
-                                Color(0xFF6D28D9),
-                                Color(0xFF4F46E5)
+                                EmeraldGreen,
+                                ForestGreen,
+                                Color(0xFF114D39)
                             )
                         )
                     }
                 )
-                .then(
-                    if (isDark) {
-                        Modifier.border(
-                            1.dp,
-                            Color(0xFF8B5CF6).copy(alpha = 0.25f),
-                            RoundedCornerShape(22.dp)
-                        )
-                    } else Modifier
+                .border(
+                    1.dp,
+                    ChampagneGold.copy(alpha = if (isDark) 0.35f else 0.65f),
+                    RoundedCornerShape(22.dp)
                 )
                 .padding(horizontal = 18.dp, vertical = 14.dp)
         ) {
@@ -682,8 +693,8 @@ private fun AIChatBannerSlide(
                 // CTA Button: Start Chatting →
                 Surface(
                     shape = RoundedCornerShape(50.dp),
-                    color = if (isDark) Color(0xFF8B5CF6).copy(alpha = 0.20f) else Color.White,
-                    border = if (isDark) BorderStroke(1.dp, Color(0xFF8B5CF6).copy(alpha = 0.5f)) else null,
+                    color = if (isDark) ChampagneGold.copy(alpha = 0.16f) else WarmIvory,
+                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.7f)),
                     modifier = Modifier.clip(RoundedCornerShape(50.dp))
                 ) {
                     Row(
@@ -697,12 +708,12 @@ private fun AIChatBannerSlide(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             ),
-                            color = if (isDark) Color.White else PrimaryPurple
+                            color = if (isDark) SoftGold else ForestGreen
                         )
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                             contentDescription = null,
-                            tint = if (isDark) Color.White else PrimaryPurple,
+                            tint = if (isDark) ChampagneGold else ForestGreen,
                             modifier = Modifier.size(13.dp)
                         )
                     }
@@ -733,18 +744,18 @@ private fun FuturisticEventsGraphic() {
                 val h = size.height
 
                 val auraBrush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF38BDF8).copy(alpha = 0.40f), Color(0xFF7C3AED).copy(alpha = 0.15f), Color.Transparent),
+                    colors = listOf(SoftGold.copy(alpha = 0.42f), BurntOrange.copy(alpha = 0.18f), Color.Transparent),
                     center = Offset(w * 0.5f, h * 0.5f),
                     radius = w * 0.52f
                 )
                 val trophyBrush = Brush.verticalGradient(
-                    listOf(Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFD97706))
+                    listOf(SoftGold, ChampagneGold, Color(0xFFB3863D))
                 )
                 val platformBrush = Brush.verticalGradient(
-                    listOf(Color(0xFF38BDF8), Color(0xFF1E293B))
+                    listOf(ChampagneGold, Color(0xFF3E2419))
                 )
-                val cyberCyan = Color(0xFF38BDF8)
-                val cyberPurple = Color(0xFFA855F7)
+                val cyberCyan = SoftGold
+                val cyberPurple = WarmCoral
 
                 onDrawBehind {
                     // 1. Holographic Aura Glow
@@ -858,18 +869,18 @@ private fun FuturisticRobotGraphic() {
                 val h = size.height
 
                 val auraBrush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF38BDF8).copy(alpha = 0.35f), Color.Transparent),
+                    colors = listOf(ChampagneGold.copy(alpha = 0.35f), Color.Transparent),
                     center = Offset(w * 0.5f, h * 0.5f),
                     radius = w * 0.5f
                 )
                 val headBrush = Brush.verticalGradient(
-                    listOf(Color(0xFFFFFFFF), Color(0xFFCBD5E1), Color(0xFF94A3B8))
+                    listOf(WarmIvory, Color(0xFFE9E0D3), Color(0xFFCBBBA4))
                 )
                 val visorBrush = Brush.verticalGradient(
-                    listOf(Color(0xFF0F172A), Color(0xFF1E293B))
+                    listOf(CharcoalText, Color(0xFF171A18))
                 )
                 val bodyBrush = Brush.verticalGradient(
-                    listOf(Color(0xFFE2E8F0), Color(0xFF94A3B8))
+                    listOf(Color(0xFFF8F4EC), Color(0xFFD5C8B6))
                 )
 
                 onDrawBehind {
@@ -894,7 +905,7 @@ private fun FuturisticRobotGraphic() {
 
                     // Visor Border
                     drawRoundRect(
-                        color = Color(0xFF38BDF8).copy(alpha = 0.5f),
+                        color = ChampagneGold.copy(alpha = 0.65f),
                         topLeft = Offset(w * 0.25f, h * 0.28f),
                         size = Size(w * 0.50f, h * 0.30f),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(w * 0.12f, h * 0.12f),
@@ -903,24 +914,24 @@ private fun FuturisticRobotGraphic() {
 
                     // Eyes
                     drawOval(
-                        color = Color(0xFF38BDF8),
+                        color = SoftGold,
                         topLeft = Offset(w * 0.35f, h * 0.38f),
                         size = Size(w * 0.08f, h * 0.09f)
                     )
                     drawOval(
-                        color = Color(0xFF38BDF8),
+                        color = SoftGold,
                         topLeft = Offset(w * 0.57f, h * 0.38f),
                         size = Size(w * 0.08f, h * 0.09f)
                     )
 
                     // Headphone Ears
                     drawOval(
-                        color = Color(0xFF38BDF8),
+                        color = BurntOrange,
                         topLeft = Offset(w * 0.12f, h * 0.35f),
                         size = Size(w * 0.08f, h * 0.16f)
                     )
                     drawOval(
-                        color = Color(0xFF38BDF8),
+                        color = BurntOrange,
                         topLeft = Offset(w * 0.80f, h * 0.35f),
                         size = Size(w * 0.08f, h * 0.16f)
                     )
@@ -935,7 +946,7 @@ private fun FuturisticRobotGraphic() {
 
                     // Center Heart Light
                     drawCircle(
-                        color = Color(0xFF38BDF8),
+                        color = ChampagneGold,
                         radius = w * 0.045f,
                         center = Offset(w * 0.5f, h * 0.82f)
                     )
@@ -1031,40 +1042,33 @@ private fun RedesignToolCard(
 
     Surface(
         shape = RoundedCornerShape(18.dp),
-        color = if (isDark) DarkSurface else LightSurface,
+        color = if (isDark) DarkSurface else LightSurface.copy(alpha = 0.96f),
         border = androidx.compose.foundation.BorderStroke(
             width = 1.dp,
             color = if (isDark) DarkBorder else LightBorder
         ),
-        shadowElevation = if (isDark) 0.dp else 1.5.dp,
+        shadowElevation = if (isDark) 0.dp else 4.dp,
         modifier = Modifier
             .fillMaxWidth()
             .height(108.dp)
             .clip(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
     ) {
+        // ─── Redesign Tool Card with Glossy 3D Icon ───
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(vertical = 12.dp, horizontal = 4.dp),
+                .padding(vertical = 10.dp, horizontal = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // Icon Container (46dp x 46dp Rounded Square with Precomputed Gradient Brush)
-            Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(brush = tool.brush),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = tool.icon,
-                    contentDescription = tool.title,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+            Zaya3DIcon(
+                icon = tool.icon,
+                contentDescription = tool.title,
+                gradientColors = tool.gradientColors,
+                size = 50.dp,
+                iconSize = 25.dp
+            )
 
             // Title
             Text(

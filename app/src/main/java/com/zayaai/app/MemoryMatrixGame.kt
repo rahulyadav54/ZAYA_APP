@@ -119,7 +119,7 @@ fun MemoryMatrixScreen(paddingValues: PaddingValues) {
                     },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF448AFF))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE88A63))
                 ) {
                     Icon(Icons.Rounded.PlayArrow, null, tint = Color.White)
                     Spacer(modifier = Modifier.width(8.dp))
@@ -161,13 +161,13 @@ fun MemoryMatrixScreen(paddingValues: PaddingValues) {
                 if (gameState == "showing") {
                     Card(
                         shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF448AFF).copy(alpha = 0.15f))
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE88A63).copy(alpha = 0.15f))
                     ) {
                         Text(
                             "👀 Memorize the pattern!",
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF448AFF)
+                            color = Color(0xFFE88A63)
                         )
                     }
                 } else {
@@ -211,7 +211,7 @@ fun MemoryMatrixScreen(paddingValues: PaddingValues) {
                                     val isRevealed = index in revealed
 
                                     val bgColor = when {
-                                        gameState == "showing" && isPattern -> Color(0xFF448AFF)
+                                        gameState == "showing" && isPattern -> Color(0xFFE88A63)
                                         isRevealed && isPattern -> Color(0xFF00E676)
                                         isRevealed && !isPattern -> Color(0xFFFF5252).copy(alpha = 0.5f)
                                         else -> if (isDark) Color(0xFF2A2A3E) else Color(0xFFE8E8F0)
@@ -289,7 +289,7 @@ fun MemoryMatrixScreen(paddingValues: PaddingValues) {
                     onClick = { gameState = "menu" },
                     modifier = Modifier.fillMaxWidth().height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF448AFF))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE88A63))
                 ) {
                     Icon(Icons.Rounded.Replay, null, tint = Color.White)
                     Spacer(modifier = Modifier.width(8.dp))

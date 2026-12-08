@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,8 +29,11 @@ class CodeGeneratorViewModel : ViewModel() {
 3. Keep explanations very short  —  max 2-3 sentences before or after code
 4. Use bullet points for any explanation
 5. Do NOT repeat the user's question
-6. Produce clean, production-ready, well-structured code"""
+6. Produce clean, production-ready, well-structured code""",
+                    feature = AIUsageFeature.CODE_GENERATOR
                 )
+            } catch (e: UpgradeRequiredException) {
+                generatedCode = e.message
             } catch (e: Exception) {
                 generatedCode = "Error: ${e.localizedMessage ?: "Failed to generate code."}"
             } finally {

@@ -24,12 +24,12 @@ import kotlin.random.Random
 
 private val gameColors = listOf(
     Pair("Red", Color(0xFFFF5252)),
-    Pair("Blue", Color(0xFF448AFF)),
+    Pair("Blue", Color(0xFFE88A63)),
     Pair("Green", Color(0xFF00E676)),
     Pair("Yellow", Color(0xFFFFD600)),
     Pair("Purple", Color(0xFFE040FB)),
     Pair("Orange", Color(0xFFFF9800)),
-    Pair("Cyan", Color(0xFF00BCD4)),
+    Pair("Cyan", Color(0xFF16866A)),
     Pair("Pink", Color(0xFFFF4081))
 )
 

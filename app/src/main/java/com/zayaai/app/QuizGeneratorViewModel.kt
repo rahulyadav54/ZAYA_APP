@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,8 +23,11 @@ class QuizGeneratorViewModel : ViewModel() {
             try {
                 generatedQuiz = AIService.generate(
                     prompt = "Create a challenging 5-question multiple choice quiz about: $topic. For each question provide 4 options (A, B, C, D) and mark the correct answer clearly.",
-                    systemPrompt = "You are an expert quiz creator. Generate well-structured educational quizzes."
+                    systemPrompt = "You are an expert quiz creator. Generate well-structured educational quizzes.",
+                    feature = AIUsageFeature.QUIZ_GENERATOR
                 )
+            } catch (e: UpgradeRequiredException) {
+                generatedQuiz = e.message
             } catch (e: Exception) {
                 generatedQuiz = "Error: ${e.localizedMessage ?: "Failed to generate quiz."}"
             } finally {

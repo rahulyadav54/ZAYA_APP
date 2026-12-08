@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import kotlinx.coroutines.flow.Flow
 
@@ -12,9 +12,15 @@ class AiZayaRepository(private val db: AiZayaDatabase) {
         if (cached != null) return cached.response
 
         return try {
-            val result = AIService.generate(message, "You are AI ZAYA, a helpful AI assistant developed by ZAYA CODE HUB. When asked who you are, always say you were created by ZAYA CODE HUB. Never mention Google, OpenAI, or any other company. Give concise, structured answers using markdown formatting: **bold** for key terms, bullet points for lists, code blocks with language tags.")
+            val result = AIService.generate(
+                prompt = message,
+                systemPrompt = "You are AI ZAYA, a helpful AI assistant developed by ZAYA CODE HUB. When asked who you are, always say you were created by ZAYA CODE HUB. Never mention Google, OpenAI, or any other company. Give concise, structured answers using markdown formatting: **bold** for key terms, bullet points for lists, code blocks with language tags.",
+                feature = AIUsageFeature.AI_CHAT
+            )
             db.aiCacheDao().insertCache(AiCacheEntity(cacheKey, result))
             result
+        } catch (e: UpgradeRequiredException) {
+            throw e
         } catch (e: Exception) {
             throw Exception("AI is unavailable. Please check your internet connection.")
         }
@@ -43,7 +49,9 @@ class AiZayaRepository(private val db: AiZayaDatabase) {
         }
 
         return try {
-            AIService.chat(conversationMessages)
+            AIService.chat(conversationMessages, feature = AIUsageFeature.AI_CHAT)
+        } catch (e: UpgradeRequiredException) {
+            throw e
         } catch (e: Exception) {
             throw Exception("AI is unavailable. Please check your internet connection.")
         }
@@ -55,9 +63,11 @@ class AiZayaRepository(private val db: AiZayaDatabase) {
         if (cached != null) return cached.response
 
         return try {
-            val result = AIService.generate(prompt, "Act as a professional writer.")
+            val result = AIService.generate(prompt, "Act as a professional writer.", feature = AIUsageFeature.TEXT_WRITER)
             db.aiCacheDao().insertCache(AiCacheEntity(cacheKey, result))
             result
+        } catch (e: UpgradeRequiredException) {
+            throw e
         } catch (e: Exception) {
             throw Exception("Text generation failed.")
         }
@@ -69,9 +79,11 @@ class AiZayaRepository(private val db: AiZayaDatabase) {
         if (cached != null) return cached.response
 
         return try {
-            val result = AIService.generate("Generate code for: $prompt. Always wrap code in markdown code blocks with the language tag. Keep explanations minimal.", "You are an expert software engineer. Output clean, production-ready code using markdown code blocks with language tags.")
+            val result = AIService.generate("Generate code for: $prompt. Always wrap code in markdown code blocks with the language tag. Keep explanations minimal.", "You are an expert software engineer. Output clean, production-ready code using markdown code blocks with language tags.", feature = AIUsageFeature.CODE_GENERATOR)
             db.aiCacheDao().insertCache(AiCacheEntity(cacheKey, result))
             result
+        } catch (e: UpgradeRequiredException) {
+            throw e
         } catch (e: Exception) {
             throw Exception("Code generation failed.")
         }
@@ -79,7 +91,9 @@ class AiZayaRepository(private val db: AiZayaDatabase) {
 
     suspend fun getQuizGeneration(topic: String): String {
         return try {
-            AIService.generate("Create a 5-question MCQ quiz about: $topic.", "You are a quiz creator.")
+            AIService.generate("Create a 5-question MCQ quiz about: $topic.", "You are a quiz creator.", feature = AIUsageFeature.QUIZ_GENERATOR)
+        } catch (e: UpgradeRequiredException) {
+            throw e
         } catch (e: Exception) {
             throw Exception("Quiz generation failed.")
         }

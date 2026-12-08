@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,6 +24,7 @@ class DictionaryViewModel : ViewModel() {
             try {
                 val result = AIService.generate(
                     prompt = "Define the word: \"$word\"",
+                    feature = AIUsageFeature.DICTIONARY_AI,
                     systemPrompt = """You are a comprehensive multilingual dictionary designed for students.
 For the given English word, provide a well-structured response using Markdown formatting exactly as shown below.
 Use clear headings, bullet points, and bold text for readability.

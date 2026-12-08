@@ -37,10 +37,10 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = DarkTextPrimary,
     onSurfaceVariant = DarkTextSecondary,
     outline = DarkBorder,
-    outlineVariant = Color(0xFF1E203C)
+    outlineVariant = Color(0xFF2B2F2B)
 )
 
-// ─── Light Color Scheme (Matching Reference Mockup) ───
+// ─── Light Color Scheme (Luxury Pearl & Burnt Orange) ───
 private val LightColorScheme = lightColorScheme(
     primary = PrimaryPurple,
     secondary = SecondaryIndigo,
@@ -50,12 +50,12 @@ private val LightColorScheme = lightColorScheme(
     surfaceVariant = LightSurfaceVariant,
     onPrimary = Color.White,
     onSecondary = Color.White,
-    onTertiary = Color.White,
+    onTertiary = CharcoalText,
     onBackground = LightTextPrimary,
     onSurface = LightTextPrimary,
     onSurfaceVariant = LightTextSecondary,
     outline = LightBorder,
-    outlineVariant = Color(0xFFE2E8F0)
+    outlineVariant = WarmBorder
 )
 
 @Composable

@@ -89,8 +89,8 @@ fun NotificationsScreen(
                                 timestamp = ts,
                                 category = NotificationCategory.ANNOUNCEMENTS,
                                 icon = Icons.Rounded.Campaign,
-                                iconTint = Color(0xFF6366F1),
-                                iconBg = Color(0xFF6366F1).copy(alpha = 0.15f),
+                                iconTint = Color(0xFFE88A63),
+                                iconBg = Color(0xFFE88A63).copy(alpha = 0.15f),
                                 actionLabel = "View Events",
                                 actionRoute = "events_hub"
                             )
@@ -152,8 +152,8 @@ fun NotificationsScreen(
                                         timestamp = registeredAt,
                                         category = NotificationCategory.EVENTS,
                                         icon = Icons.Rounded.QrCode,
-                                        iconTint = Color(0xFF7C3AED),
-                                        iconBg = Color(0xFF7C3AED).copy(alpha = 0.15f),
+                                        iconTint = Color(0xFFC65A32),
+                                        iconBg = Color(0xFFC65A32).copy(alpha = 0.15f),
                                         actionLabel = "Open Ticket",
                                         actionRoute = "events_hub"
                                     )
@@ -210,8 +210,8 @@ fun NotificationsScreen(
                 timestamp = System.currentTimeMillis() - 86400000L,
                 category = NotificationCategory.SYSTEM,
                 icon = Icons.Rounded.AutoAwesome,
-                iconTint = Color(0xFF0284C7),
-                iconBg = Color(0xFF0284C7).copy(alpha = 0.15f),
+                iconTint = Color(0xFF176B50),
+                iconBg = Color(0xFF176B50).copy(alpha = 0.15f),
                 actionLabel = "Explore Tools",
                 actionRoute = Screen.Home.route
             )
@@ -239,11 +239,11 @@ fun NotificationsScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding),
-        containerColor = if (isDark) Color(0xFF0B0C16) else Color(0xFFF8FAFC),
+        containerColor = if (isDark) Color(0xFF141614) else Color(0xFFF8F4EC),
         topBar = {
             Surface(
                 color = if (isDark) Color(0xFF101222) else Color.White,
-                border = BorderStroke(1.dp, if (isDark) Color(0xFF1F223C) else Color(0xFFE2E8F0)),
+                border = BorderStroke(1.dp, if (isDark) Color(0xFF1F223C) else Color(0xFFE9E0D3)),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -262,7 +262,7 @@ fun NotificationsScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = "Back",
-                                tint = if (isDark) Color.White else Color(0xFF0F172A)
+                                tint = if (isDark) Color.White else Color(0xFF252B27)
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
@@ -272,14 +272,14 @@ fun NotificationsScreen(
                                     text = "Notifications",
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (isDark) Color.White else Color(0xFF0F172A)
+                                    color = if (isDark) Color.White else Color(0xFF252B27)
                                 )
                                 if (unreadCount > 0) {
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(Color(0xFF7C3AED))
+                                            .background(Color(0xFFC65A32))
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
@@ -294,7 +294,7 @@ fun NotificationsScreen(
                             Text(
                                 text = "Live event updates, check-ins, and announcements",
                                 fontSize = 11.sp,
-                                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
                             )
                         }
                     }
@@ -309,7 +309,7 @@ fun NotificationsScreen(
                                 text = "Mark all read",
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF7C3AED)
+                                color = Color(0xFFC65A32)
                             )
                         }
                     }
@@ -338,7 +338,7 @@ fun NotificationsScreen(
                     }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = if (isSelected) Color(0xFF7C3AED) else if (isDark) Color(0xFF16182B) else Color(0xFFEDF2F7),
+                        color = if (isSelected) Color(0xFFC65A32) else if (isDark) Color(0xFF1D201D) else Color(0xFFEDF2F7),
                         modifier = Modifier.clickable { selectedCategory = cat }
                     ) {
                         Text(
@@ -367,7 +367,7 @@ fun NotificationsScreen(
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(CircleShape)
-                                .background(if (isDark) Color(0xFF16182B) else Color(0xFFEEF2F6)),
+                                .background(if (isDark) Color(0xFF1D201D) else Color(0xFFEEF2F6)),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -381,7 +381,7 @@ fun NotificationsScreen(
                             text = "No Notifications Yet",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isDark) Color.White else Color(0xFF1E293B)
+                            color = if (isDark) Color.White else Color(0xFF252B27)
                         )
                         Text(
                             text = "When you register for events, check in, or receive awards, notifications will appear here.",
@@ -442,9 +442,9 @@ private fun NotificationCard(
         },
         border = BorderStroke(
             1.dp,
-            if (!isRead) Color(0xFF7C3AED).copy(alpha = 0.35f)
+            if (!isRead) Color(0xFFC65A32).copy(alpha = 0.35f)
             else if (isDark) Color(0xFF1F223C)
-            else Color(0xFFE2E8F0)
+            else Color(0xFFE9E0D3)
         ),
         shadowElevation = if (!isRead && !isDark) 2.dp else 0.dp,
         modifier = Modifier
@@ -484,7 +484,7 @@ private fun NotificationCard(
                         text = item.title,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.5.sp,
-                        color = if (isDark) Color.White else Color(0xFF0F172A),
+                        color = if (isDark) Color.White else Color(0xFF252B27),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -494,7 +494,7 @@ private fun NotificationCard(
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFF7C3AED))
+                                .background(Color(0xFFC65A32))
                         )
                     }
                 }
@@ -518,7 +518,7 @@ private fun NotificationCard(
                     Text(
                         text = formattedTime,
                         fontSize = 10.5.sp,
-                        color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                        color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
                     )
 
                     if (!item.actionLabel.isNullOrBlank()) {
@@ -527,12 +527,12 @@ private fun NotificationCard(
                                 text = item.actionLabel,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF7C3AED)
+                                color = Color(0xFFC65A32)
                             )
                             Icon(
                                 imageVector = Icons.Rounded.ChevronRight,
                                 contentDescription = null,
-                                tint = Color(0xFF7C3AED),
+                                tint = Color(0xFFC65A32),
                                 modifier = Modifier.size(14.dp)
                             )
                         }

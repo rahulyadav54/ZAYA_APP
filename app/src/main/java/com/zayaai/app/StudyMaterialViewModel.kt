@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import android.content.Context
 import android.net.Uri
@@ -200,6 +200,8 @@ class StudyMaterialViewModel(
         viewModelScope.launch {
             isProcessing = true
             errorMessage = null
+            val jobId = java.util.UUID.randomUUID().toString()
+            var jobStarted = false
             try {
                 // 1. Save material locally
                 processingStep = "Saving material..."
@@ -225,24 +227,29 @@ class StudyMaterialViewModel(
                     extractedText
                 }
 
+                jobStarted = true
                 // 3. Generate Questions
                 processingStep = "AI is generating important questions..."
-                generateQuestions(materialId, textForAI)
+                generateQuestions(materialId, textForAI, jobId)
 
                 // 4. Generate Quiz
                 processingStep = "AI is creating quiz..."
-                generateQuiz(materialId, textForAI)
+                generateQuiz(materialId, textForAI, jobId)
 
                 // 5. Generate Flashcards
                 processingStep = "AI is building flashcards..."
-                generateFlashcards(materialId, textForAI)
+                generateFlashcards(materialId, textForAI, jobId)
 
                 // 6. Generate Summary
                 processingStep = "AI is writing study summary..."
-                generateSummary(materialId, textForAI)
+                generateSummary(materialId, textForAI, jobId)
 
+                AIService.completeDeferredJob(jobId, AIUsageFeature.STUDY_MATERIAL)
                 processingStep = "All done!"
+            } catch (e: UpgradeRequiredException) {
+                errorMessage = e.message
             } catch (e: Exception) {
+                if (jobStarted) AIService.cancelDeferredJob(jobId, "FAILED")
                 errorMessage = "Processing failed: ${e.message}"
             } finally {
                 isProcessing = false
@@ -273,7 +280,7 @@ class StudyMaterialViewModel(
 
     // ─── AI Generation Functions ───
 
-    private suspend fun generateQuestions(materialId: Long, text: String) {
+    private suspend fun generateQuestions(materialId: Long, text: String, jobId: String) {
         val prompt = """Analyze the following educational content and generate the most important questions with answers.
 Focus on key concepts and exam-relevant topics.
 Generate 5-10 questions with answers.
@@ -285,8 +292,12 @@ Format:
 Content:
 $text"""
 
-        try {
-            val raw = AIService.generate(prompt).trim()
+        val raw = AIService.generate(
+            prompt = prompt,
+            feature = AIUsageFeature.STUDY_MATERIAL,
+            requestId = jobId,
+            deferCommit = true
+        ).trim()
             val jsonStr = extractJsonArray(raw)
             val arr = JSONArray(jsonStr)
             val questions = mutableListOf<GeneratedQuestionEntity>()
@@ -318,12 +329,9 @@ $text"""
                     ).await()
                 } catch (_: Exception) {}
             }
-        } catch (e: Exception) {
-            errorMessage = "Question generation failed: ${e.message}"
-        }
     }
 
-    private suspend fun generateQuiz(materialId: Long, text: String) {
+    private suspend fun generateQuiz(materialId: Long, text: String, jobId: String) {
         val prompt = """Generate a quiz from the following study content.
 
 Include: 5 MCQs, 3 True/False questions, 2 short-answer questions.
@@ -336,8 +344,12 @@ Format for Short: {"question":"...","options":[],"correctAnswer":"answer text","
 Content:
 $text"""
 
-        try {
-            val raw = AIService.generate(prompt).trim()
+        val raw = AIService.generate(
+            prompt = prompt,
+            feature = AIUsageFeature.STUDY_MATERIAL,
+            requestId = jobId,
+            deferCommit = true
+        ).trim()
             val jsonStr = extractJsonArray(raw)
             val arr = JSONArray(jsonStr)
             val questions = mutableListOf<AIQuizQuestionEntity>()
@@ -384,12 +396,9 @@ $text"""
                     ).await()
                 } catch (_: Exception) {}
             }
-        } catch (e: Exception) {
-            errorMessage = "Quiz generation failed: ${e.message}"
-        }
     }
 
-    private suspend fun generateFlashcards(materialId: Long, text: String) {
+    private suspend fun generateFlashcards(materialId: Long, text: String, jobId: String) {
         val prompt = """Convert the following study material into flashcards.
 Each flashcard must have a front (question or concept) and back (explanation or answer).
 Generate 8-12 flashcards.
@@ -400,8 +409,12 @@ Format: [{"front":"...","back":"..."}]
 Content:
 $text"""
 
-        try {
-            val raw = AIService.generate(prompt).trim()
+        val raw = AIService.generate(
+            prompt = prompt,
+            feature = AIUsageFeature.STUDY_MATERIAL,
+            requestId = jobId,
+            deferCommit = true
+        ).trim()
             val jsonStr = extractJsonArray(raw)
             val arr = JSONArray(jsonStr)
             val cards = mutableListOf<AIFlashcardEntity>()
@@ -433,12 +446,9 @@ $text"""
                     ).await()
                 } catch (_: Exception) {}
             }
-        } catch (e: Exception) {
-            errorMessage = "Flashcard generation failed: ${e.message}"
-        }
     }
 
-    private suspend fun generateSummary(materialId: Long, text: String) {
+    private suspend fun generateSummary(materialId: Long, text: String, jobId: String) {
         val prompt = """Summarize the following educational content into clear bullet points for students.
 Include:
  •  Key concepts
@@ -450,8 +460,12 @@ Keep it concise and student-friendly.
 Content:
 $text"""
 
-        try {
-            val summary = AIService.generate(prompt).trim()
+        val summary = AIService.generate(
+            prompt = prompt,
+            feature = AIUsageFeature.STUDY_MATERIAL,
+            requestId = jobId,
+            deferCommit = true
+        ).trim()
             db.studySummaryDao().insertSummary(
                 StudySummaryEntity(materialId = materialId, summary = summary)
             )
@@ -464,9 +478,6 @@ $text"""
                     FirestoreStudySummary(id = ref.id, materialId = materialId.toString(), summary = summary)
                 ).await()
             } catch (_: Exception) {}
-        } catch (e: Exception) {
-            errorMessage = "Summary generation failed: ${e.message}"
-        }
     }
 
     // ─── Load Generated Content for a Material ───
@@ -613,8 +624,10 @@ $contextSnippet
 
 Student's Question: $msg"""
 
-                val answer = AIService.generate(prompt).trim()
+                val answer = AIService.generate(prompt, feature = AIUsageFeature.AI_TUTOR).trim()
                 tutorMessages.add(Pair(answer, false))
+            } catch (e: UpgradeRequiredException) {
+                tutorMessages.add(Pair(e.message, false))
             } catch (e: Exception) {
                 tutorMessages.add(Pair("Error: ${e.message}", false))
             } finally {

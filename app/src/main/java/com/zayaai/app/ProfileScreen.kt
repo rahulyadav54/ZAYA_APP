@@ -175,7 +175,7 @@ fun ProfileScreen(
                     containerColor = if (isDark) Color(0xFF16172A) else Color(0xFFFFFFFF)
                 ),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                border = BorderStroke(1.dp, if (isDark) Color(0xFF242646) else Color(0xFFE2E8F0))
+                border = BorderStroke(1.dp, if (isDark) Color(0xFF272B27) else Color(0xFFE9E0D3))
             ) {
                 Column(
                     modifier = Modifier
@@ -190,7 +190,7 @@ fun ProfileScreen(
                             .clip(CircleShape)
                             .background(
                                 Brush.linearGradient(
-                                    listOf(Color(0xFF8B5CF6), Color(0xFF38BDF8))
+                                    listOf(Color(0xFFE88A63), Color(0xFFD5AD69))
                                 )
                             )
                             .padding(3.dp),
@@ -344,13 +344,13 @@ fun ProfileScreen(
                         value = userProfile?.college?.ifBlank { null } ?: "Not specified",
                         icon = Icons.Rounded.AccountBalance
                     )
-                    HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                    HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                     ProfileFieldRow(
                         label = "Department",
                         value = userProfile?.department?.ifBlank { null } ?: "Not specified",
                         icon = Icons.Rounded.Category
                     )
-                    HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                    HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                     ProfileFieldRow(
                         label = "Year of Study",
                         value = userProfile?.yearOfStudy?.ifBlank { null } ?: "Not specified",
@@ -381,11 +381,83 @@ fun ProfileScreen(
                             )
                         }
                     )
-                    HorizontalDivider(color = if (isDark) Color(0xFF242646) else Color(0xFFF1F5F9))
+                    HorizontalDivider(color = if (isDark) Color(0xFF272B27) else Color(0xFFF1F5F9))
                     ProfileFieldRow(
                         label = "Phone Number",
                         value = userProfile?.phone?.ifBlank { null } ?: "Not added yet",
                         icon = Icons.Rounded.Phone
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // ── AI ZAYA Pro & Usage Status Card ──
+            val coordinator = remember { SubscriptionCoordinator.getInstance(context) }
+            val entitlement by coordinator.entitlement.collectAsState()
+            OutlinedCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        navController.navigate(
+                            if (entitlement.isEffectivelyPro) Screen.SubscriptionManagement.route else Screen.ProPaywall.route
+                        )
+                    },
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.outlinedCardColors(
+                    containerColor = if (isDark) Color(0xFF16172A) else Color(0xFFFFFFFF)
+                ),
+                border = BorderStroke(1.dp, if (entitlement.isEffectivelyPro) ChampagneGold else if (isDark) Color(0xFF272B27) else Color(0xFFE9E0D3))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(BurntOrange.copy(alpha = 0.14f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Rounded.WorkspacePremium,
+                                contentDescription = null,
+                                tint = BurntOrange,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column {
+                            Text(
+                                text = if (entitlement.isEffectivelyPro) {
+                                    entitlement.activePlanName ?: "AI ZAYA Pro Active"
+                                } else {
+                                    "AI ZAYA Free (${entitlement.aiPromptUsage}/${entitlement.aiPromptLimit} Prompts)"
+                                },
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 15.sp,
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+                            Text(
+                                text = if (entitlement.isEffectivelyPro) {
+                                    "Manage billing, renewal & restore purchases"
+                                } else {
+                                    "Upgrade to Pro for unlimited AI access"
+                                },
+                                fontSize = 12.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Icon(
+                        Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -401,7 +473,7 @@ fun ProfileScreen(
                 colors = CardDefaults.outlinedCardColors(
                     containerColor = if (isDark) Color(0xFF16172A) else Color(0xFFFFFFFF)
                 ),
-                border = BorderStroke(1.dp, if (isDark) Color(0xFF242646) else Color(0xFFE2E8F0))
+                border = BorderStroke(1.dp, if (isDark) Color(0xFF272B27) else Color(0xFFE9E0D3))
             ) {
                 Row(
                     modifier = Modifier
@@ -647,7 +719,7 @@ fun EditProfileScreen(
                     .clip(CircleShape)
                     .background(
                         Brush.linearGradient(
-                            listOf(Color(0xFF8B5CF6), Color(0xFF38BDF8))
+                            listOf(Color(0xFFE88A63), Color(0xFFD5AD69))
                         )
                     )
                     .padding(3.dp),
@@ -951,7 +1023,7 @@ private fun ProfileInfoCard(
             containerColor = if (isDark) Color(0xFF16172A) else Color(0xFFFFFFFF)
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = BorderStroke(1.dp, if (isDark) Color(0xFF242646) else Color(0xFFE2E8F0))
+        border = BorderStroke(1.dp, if (isDark) Color(0xFF272B27) else Color(0xFFE9E0D3))
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(

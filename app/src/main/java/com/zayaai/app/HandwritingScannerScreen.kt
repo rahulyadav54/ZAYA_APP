@@ -76,7 +76,7 @@ fun HandwritingScannerScreen(
         }
     }
 
-    val primaryPurple = Color(0xFF7138E8)
+    val primaryPurple = Color(0xFFC65A32)
 
     Column(
         modifier = Modifier
@@ -161,7 +161,7 @@ fun HandwritingScannerScreen(
             HandwritingActionCard(
                 title = "Math Recognition",
                 icon = Icons.Rounded.Functions,
-                accent = Color(0xFF8855F5),
+                accent = Color(0xFFE88A63),
                 modifier = Modifier.weight(1f),
                 onClick = {
                     viewModel.selectedMode = HandwritingMode.MATH

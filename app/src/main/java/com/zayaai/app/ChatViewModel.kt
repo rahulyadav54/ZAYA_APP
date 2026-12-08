@@ -297,6 +297,7 @@ Together, they drive the vision, development, and operations of ZAYA CODE HUB!""
                     maxTokens = 4096,
                     temperature = 0.7,
                     model = selectedModel,
+                    feature = AIUsageFeature.AI_CHAT,
                     onThinking = { thinking ->
                         isThinking = thinking
                     },
@@ -487,7 +488,11 @@ Together, they drive the vision, development, and operations of ZAYA CODE HUB!""
         }
         val conversationMessages = listOf(OpenRouterMessage("system", systemPrompt)) + history + OpenRouterMessage("user", contextMessage)
 
-        return AIService.chat(conversationMessages, model = selectedModel)
+        return AIService.chat(
+            conversationMessages,
+            model = selectedModel,
+            feature = AIUsageFeature.DOCUMENT_ANALYZER
+        )
     }
 
     fun deleteConversation(conversationId: String) {

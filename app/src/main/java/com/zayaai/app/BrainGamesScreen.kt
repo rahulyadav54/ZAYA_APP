@@ -89,8 +89,8 @@ fun BrainGamesScreen(
                 screen = Screen.MemoryMatrix,
                 emoji = "🧠",
                 badge = "Memory",
-                gradient = listOf(Color(0xFF4F46E5), Color(0xFF6366F1)),
-                accentColor = Color(0xFF6366F1)
+                gradient = listOf(Color(0xFF9F452A), Color(0xFFE88A63)),
+                accentColor = Color(0xFFE88A63)
             ),
             BrainGameItem(
                 id = "scramble",
@@ -111,8 +111,8 @@ fun BrainGamesScreen(
                 screen = Screen.NumberSlider,
                 emoji = "🧩",
                 badge = "Logic",
-                gradient = listOf(Color(0xFF7C3AED), Color(0xFF9333EA)),
-                accentColor = Color(0xFF9333EA)
+                gradient = listOf(Color(0xFFC65A32), Color(0xFF9F452A)),
+                accentColor = Color(0xFF9F452A)
             ),
             BrainGameItem(
                 id = "emoji",
@@ -177,7 +177,7 @@ fun BrainGamesScreen(
                 // Interactive Hint Wallet Pill
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = if (isDark) Color(0xFF261A45) else Color(0xFFF3E8FF),
+                    color = if (isDark) Color(0xFF261A45) else Color(0xFFFFF9EE),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
                         PrimaryPurple.copy(alpha = 0.5f)
@@ -246,9 +246,9 @@ fun BrainGamesScreen(
                         .background(
                             Brush.horizontalGradient(
                                 listOf(
-                                    Color(0xFF6D28D9),
-                                    Color(0xFF7C3AED),
-                                    Color(0xFF4F46E5)
+                                    Color(0xFF9F452A),
+                                    Color(0xFFC65A32),
+                                    Color(0xFF9F452A)
                                 )
                             )
                         )
@@ -296,7 +296,7 @@ fun BrainGamesScreen(
                                 Icon(
                                     Icons.AutoMirrored.Rounded.ArrowForward,
                                     contentDescription = "Play",
-                                    tint = Color(0xFF6D28D9),
+                                    tint = Color(0xFF9F452A),
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -347,7 +347,7 @@ fun BrainGamesScreen(
                 color = if (isDark) Color(0xFF1E1738) else Color(0xFFFAF5FF),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (isDark) Color(0xFF7C3AED).copy(alpha = 0.4f) else Color(0xFFE9D5FF)
+                    if (isDark) Color(0xFFC65A32).copy(alpha = 0.4f) else Color(0xFFE9D5FF)
                 ),
                 modifier = Modifier
                     .fillMaxWidth()

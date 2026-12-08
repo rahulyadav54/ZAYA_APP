@@ -50,3 +50,7 @@
 -dontwarn com.google.android.ump.**
 
 -keep class * extends com.google.gson.reflect.TypeToken { *; }
+
+# Google Play Billing Library
+-keep class com.android.billingclient.** { *; }
+-dontwarn com.android.billingclient.**

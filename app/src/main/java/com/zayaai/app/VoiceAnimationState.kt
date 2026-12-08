@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import androidx.compose.ui.graphics.Color
 
@@ -21,7 +21,7 @@ data class VoiceAnimConfig(
 )
 
 object VoiceAnimations {
-    private val cyan = Color(0xFF00E5FF)
+    private val cyan = Color(0xFFD5AD69)
     private val purple = Color(0xFF9D50BB)
     private val pink = Color(0xFFFF4081)
     private val blue = Color(0xFF6E72FC)
@@ -56,7 +56,7 @@ object VoiceAnimations {
             pulseMin = 0.97f,
             pulseMax = 1.05f,
             pulseDuration = 1400,
-            micColors = listOf(cyan, Color(0xFF00BCD4)),
+            micColors = listOf(cyan, Color(0xFF16866A)),
             waveColors = listOf(
                 cyan.copy(alpha = 0.35f),
                 blue.copy(alpha = 0.25f),

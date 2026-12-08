@@ -78,7 +78,7 @@ fun ImageGeneratorScreen(
             Surface(
                 modifier = Modifier.size(80.dp),
                 shape = CircleShape,
-                color = if (isDark) Color(0xFF1E1F38) else Color(0xFFEDE9FE),
+                color = if (isDark) Color(0xFF1E1F38) else Color(0xFFF7E8DB),
                 border = BorderStroke(1.5.dp, PrimaryPurple.copy(alpha = 0.5f)),
                 shadowElevation = 6.dp
             ) {
@@ -197,7 +197,7 @@ fun ImageGeneratorScreen(
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            color = if (isDark) Color(0xFF16182B) else Color(0xFFF3F4F6),
+            color = if (isDark) Color(0xFF1D201D) else Color(0xFFF3F4F6),
             border = BorderStroke(1.dp, if (isDark) Color(0xFF272A4E) else Color(0xFFE5E7EB))
         ) {
             Row(
@@ -250,10 +250,10 @@ private fun FeatureHighlightCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = if (isDark) Color(0xFF141527) else Color(0xFFFFFFFF),
+        color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
         border = BorderStroke(
             1.dp,
-            if (isDark) Color(0xFF232544) else Color(0xFFEDE9FE)
+            if (isDark) Color(0xFF343833) else Color(0xFFF7E8DB)
         ),
         shadowElevation = if (isDark) 0.dp else 1.dp
     ) {

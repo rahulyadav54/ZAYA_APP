@@ -147,6 +147,47 @@ service cloud.firestore {
     }
 
     // ═══════════════════════════════════════
+    // SUBSCRIPTION & ENTITLEMENT COLLECTIONS
+    // Clients can NEVER forge is_pro or decrement ai_prompt_usage directly.
+    // All writes happen server-side via Firebase Admin / Worker Service Account.
+    // ═══════════════════════════════════════
+    match /user_entitlements/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if false;
+    }
+
+    match /user_subscriptions/{subId} {
+      allow read: if (isAuthenticated() && resource.data.user_id == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /ai_usage/{usageId} {
+      allow read: if (isAuthenticated() && resource.data.user_id == request.auth.uid) || isAdmin();
+      allow write: if false;
+    }
+
+    match /subscription_plans/{planId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /subscription_config/{configKey} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /subscription_analytics/{eventId} {
+      allow create: if isAuthenticated() && request.resource.data.user_id == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Private vault for raw Google Play tokens & RTDN state (strictly server-only)
+    match /purchase_tokens_private/{tokenRef} {
+      allow read, write: if false;
+    }
+
+    // ═══════════════════════════════════════
     // DENY EVERYTHING ELSE
     // ═══════════════════════════════════════
     match /{document=**} {

@@ -56,6 +56,8 @@ sealed class Screen(val route: String, val title: String, val icon: ImageVector)
     object Notifications : Screen("notifications", "Notifications", Icons.Rounded.Notifications)
     object AppLock : Screen("app_lock", "App Lock", Icons.Rounded.Lock)
     object About : Screen("about", "About App", Icons.Rounded.Info)
+    object ProPaywall : Screen("pro_paywall", "Upgrade to Pro", Icons.Rounded.WorkspacePremium)
+    object SubscriptionManagement : Screen("subscription_management", "AI ZAYA Pro & Billing", Icons.Rounded.CreditCard)
 
     // Redirects
     object StudyToolsRedirect : Screen("study_tools_redirect", "Study Tools Redirect", Icons.Rounded.School)

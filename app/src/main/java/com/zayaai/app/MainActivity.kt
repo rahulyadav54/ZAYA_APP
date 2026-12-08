@@ -108,8 +108,15 @@ class MainActivity : FragmentActivity() {
             }
 
             LaunchedEffect(isSplashActive, authState) {
+                val coordinator = SubscriptionCoordinator.getInstance(application)
+                val isProUser = coordinator.entitlement.value.isEffectivelyPro
                 AppOpenAdManager.getInstance(application).isSuppressed =
-                    isSplashActive || authState !is AuthState.Authenticated
+                    isSplashActive || authState !is AuthState.Authenticated || isProUser
+                if (authState is AuthState.Authenticated) {
+                    coordinator.onUserAuthenticated()
+                } else if (authState is AuthState.Unauthenticated) {
+                    coordinator.onUserSignedOut()
+                }
             }
 
             AIZAYATheme(themeMode = themeMode) {
@@ -200,6 +207,49 @@ fun MainAppScaffold(
     val context = LocalContext.current
     var showExitDialog by remember { mutableStateOf(false) }
 
+    val subscriptionCoordinator = remember { SubscriptionCoordinator.getInstance(context) }
+    val entitlement by subscriptionCoordinator.entitlement.collectAsState()
+    val paywallTrigger by subscriptionCoordinator.paywallTrigger.collectAsState()
+
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                scope.launch {
+                    subscriptionCoordinator.refreshEntitlement()
+                    subscriptionCoordinator.billingManager.queryExistingPlayPurchases(silent = true)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    // Global Paywall Modal triggered automatically when free AI quota is exhausted
+    if (paywallTrigger != null && currentRoute != Screen.ProPaywall.route) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { subscriptionCoordinator.dismissPaywallTrigger() },
+            properties = androidx.compose.ui.window.DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            ProPaywallScreen(
+                exhaustedQuota = paywallTrigger?.exhaustedQuota ?: false,
+                triggerFeature = paywallTrigger?.feature,
+                onClose = { subscriptionCoordinator.dismissPaywallTrigger() },
+                onOpenSubscriptionManagement = {
+                    subscriptionCoordinator.dismissPaywallTrigger()
+                    navController.navigate(Screen.SubscriptionManagement.route) {
+                        launchSingleTop = true
+                    }
+                }
+            )
+        }
+    }
+
     // Intercept Back Press: back one by one through opened pages, then confirm exit on home
     BackHandler(enabled = true) {
         if (drawerState.isOpen) {
@@ -242,7 +292,7 @@ fun MainAppScaffold(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet(
-                drawerContainerColor = if (LocalIsDarkTheme.current) Color(0xFF0B0C16) else Color(0xFFF8F9FE),
+                drawerContainerColor = if (LocalIsDarkTheme.current) Color(0xFF141614) else Color(0xFFF8F4EC),
                 drawerTonalElevation = 0.dp,
                 modifier = Modifier.width(320.dp)
             ) {
@@ -331,6 +381,9 @@ fun MainScreenContent(
     viewModelFactory: ViewModelFactory
 ) {
     val isDark = LocalIsDarkTheme.current
+    val context = LocalContext.current
+    val coordinator = remember { SubscriptionCoordinator.getInstance(context) }
+    val entitlement by coordinator.entitlement.collectAsState()
 
     // Bottom Navigation Tabs: Home, Tools, Voice (center), Chat, Profile
     val bottomTabs = remember {
@@ -366,6 +419,18 @@ fun MainScreenContent(
                 if (!isEventsScreen) {
                     RedesignTopBar(
                         currentRoute = currentRoute,
+                        isPro = entitlement.isEffectivelyPro,
+                        remainingFreePrompts = entitlement.remainingFreePrompts,
+                        onProBadgeClick = {
+                            val targetRoute = if (entitlement.isEffectivelyPro) {
+                                Screen.SubscriptionManagement.route
+                            } else {
+                                Screen.ProPaywall.route
+                            }
+                            navController.navigate(targetRoute) {
+                                launchSingleTop = true
+                            }
+                        },
                         onOpenDrawer = onOpenDrawer,
                         onBackClick = {
                             val popped = navController.popBackStack()
@@ -455,6 +520,9 @@ fun MainScreenContent(
 @Composable
 private fun RedesignTopBar(
     currentRoute: String?,
+    isPro: Boolean = false,
+    remainingFreePrompts: Int = 2,
+    onProBadgeClick: () -> Unit = {},
     onOpenDrawer: () -> Unit,
     onBackClick: () -> Unit,
     onNotificationClick: () -> Unit
@@ -470,20 +538,28 @@ private fun RedesignTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left Icon: Hamburger Menu on Home, Back Arrow on Sub-screens
-        IconButton(
-            onClick = if (isHome) onOpenDrawer else onBackClick,
-            modifier = Modifier.size(38.dp)
+        // Left Icon: Hamburger Menu on Home, Back Arrow on Sub-screens (Frosted Circular Surface)
+        Surface(
+            shape = CircleShape,
+            color = if (isDark) DarkSurface else WhiteSurface.copy(alpha = 0.92f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, if (isDark) DarkBorder else WarmBorder),
+            shadowElevation = if (isDark) 0.dp else 3.dp,
+            modifier = Modifier.size(40.dp)
         ) {
-            Icon(
-                imageVector = if (isHome) Icons.Rounded.Menu else Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = if (isHome) "Menu" else "Back",
-                tint = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.size(24.dp)
-            )
+            IconButton(
+                onClick = if (isHome) onOpenDrawer else onBackClick,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Icon(
+                    imageVector = if (isHome) Icons.Rounded.Menu else Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = if (isHome) "Menu" else "Back",
+                    tint = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.size(21.dp)
+                )
+            }
         }
 
-        // Center: AI ZAYA Title + 👑 Pro Pill Badge
+        // Center: AI ZAYA Title + 👑 Pro Champagne-Gold Pill Badge
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -498,50 +574,40 @@ private fun RedesignTopBar(
                 color = MaterialTheme.colorScheme.onBackground
             )
 
-            // 👑 Pro Badge Pill
+            ChampagneProBadge(
+                isPro = isPro,
+                remainingFreePrompts = remainingFreePrompts,
+                onClick = onProBadgeClick
+            )
+        }
+
+        // Right Icon: Notification Bell in Frosted Circular Surface with Burnt Orange Dot
+        Box(contentAlignment = Alignment.TopEnd) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = if (isDark) Color(0xFF231C38) else Color(0xFFF3E8FF),
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    if (isDark) ProGold.copy(alpha = 0.4f) else PrimaryPurple.copy(alpha = 0.25f)
-                )
+                shape = CircleShape,
+                color = if (isDark) DarkSurface else WhiteSurface.copy(alpha = 0.92f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, if (isDark) DarkBorder else WarmBorder),
+                shadowElevation = if (isDark) 0.dp else 3.dp,
+                modifier = Modifier.size(40.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                IconButton(
+                    onClick = onNotificationClick,
+                    modifier = Modifier.fillMaxSize()
                 ) {
-                    Text("👑", fontSize = 11.sp)
-                    Text(
-                        text = "Pro",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isDark) ProGold else PrimaryPurple
+                    Icon(
+                        imageVector = Icons.Rounded.NotificationsNone,
+                        contentDescription = "Notifications",
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(21.dp)
                     )
                 }
             }
-        }
-
-        // Right Icon: Notification Bell with Live Indicator Badge
-        Box(contentAlignment = Alignment.TopEnd) {
-            IconButton(
-                onClick = onNotificationClick,
-                modifier = Modifier.size(38.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.NotificationsNone,
-                    contentDescription = "Notifications",
-                    tint = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
             Box(
                 modifier = Modifier
-                    .padding(top = 5.dp, end = 5.dp)
+                    .padding(top = 6.dp, end = 6.dp)
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF7C3AED))
+                    .background(BurntOrange)
             )
         }
     }
@@ -560,11 +626,11 @@ private fun RedesignBottomBar(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding(),
-        color = if (isDark) Color(0xFF101122) else Color(0xFFFFFFFF),
+        color = if (isDark) Color(0xFF191B19) else WhiteSurface.copy(alpha = 0.96f),
         shadowElevation = if (isDark) 0.dp else 12.dp,
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isDark) DarkBorder else LightBorder
+            if (isDark) DarkBorder else WarmBorder
         ),
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
@@ -629,24 +695,24 @@ private fun RedesignCenterVoiceButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        // Elevated Glowing Mic Button (Slightly larger, prominent in the center)
+        // Elevated Glowing Mic Button (Burnt Orange & Champagne Gold)
         Box(
             modifier = Modifier
                 .size(52.dp)
                 .shadow(
                     elevation = if (isSelected) 10.dp else 6.dp,
                     shape = CircleShape,
-                    spotColor = Color(0xFF7C3AED).copy(alpha = if (isSelected) 0.7f else 0.45f)
+                    spotColor = BurntOrange.copy(alpha = if (isSelected) 0.7f else 0.45f)
                 )
                 .background(
                     brush = Brush.linearGradient(
-                        listOf(Color(0xFF7C3AED), Color(0xFF6366F1), Color(0xFF38BDF8))
+                        listOf(BurntOrange, WarmCoral, ChampagneGold)
                     ),
                     shape = CircleShape
                 )
                 .border(
                     width = if (isSelected) 2.5.dp else 2.dp,
-                    color = if (isSelected) Color(0xFF38BDF8) else if (isDark) Color(0xFF1E1F35) else Color.White,
+                    color = if (isSelected) SoftGold else if (isDark) Color(0xFF272B27) else Color.White,
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -663,7 +729,7 @@ private fun RedesignCenterVoiceButton(
 
         Text(
             text = tab.title,
-            color = if (isSelected) Color(0xFF7C3AED) else if (isDark) DarkTextSecondary else LightTextSecondary,
+            color = if (isSelected) BurntOrange else if (isDark) DarkTextSecondary else LightTextSecondary,
             style = MaterialTheme.typography.labelSmall.copy(
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                 fontSize = 11.sp
@@ -783,7 +849,7 @@ fun AppExitDialog(
                             fontWeight = FontWeight.ExtraBold,
                             fontSize = 18.sp
                         ),
-                        color = if (isDark) Color.White else Color(0xFF0F172A)
+                        color = if (isDark) Color.White else Color(0xFF252B27)
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -792,7 +858,7 @@ fun AppExitDialog(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.SemiBold
                         ),
-                        color = Color(0xFF7C3AED)
+                        color = Color(0xFFC65A32)
                     )
                 }
             }
@@ -801,7 +867,7 @@ fun AppExitDialog(
             Text(
                 text = "Are you sure you want to exit the application?",
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF64748B)
+                color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF77756D)
             )
         },
         confirmButton = {
@@ -825,7 +891,7 @@ fun AppExitDialog(
                 shape = RoundedCornerShape(12.dp),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (isDark) Color(0xFF3B2F6E) else Color(0xFFE2E8F0)
+                    if (isDark) Color(0xFF3B2F6E) else Color(0xFFE9E0D3)
                 ),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
             ) {

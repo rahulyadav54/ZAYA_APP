@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -268,7 +268,7 @@ IDENTITY:
                         add(OpenRouterMessage("system", systemPrompt))
                         addAll(_contextMessages.takeLast(15))
                     }
-                    AIService.chat(fullContext)
+                    AIService.chat(fullContext, feature = AIUsageFeature.VOICE_ASSISTANT)
                 }
 
                 // Strip markdown for cleaner TTS
@@ -288,6 +288,14 @@ IDENTITY:
                     if (isContinuousMode) {
                         scheduleAutoListen(1200)
                     }
+                }
+            } catch (e: UpgradeRequiredException) {
+                val errorMsg = "You have used your free AI prompts. Upgrade to AI ZAYA Pro to continue using Voice Assistant."
+                aiResponse = errorMsg
+                _conversationHistory.add(text to errorMsg)
+                voiceState = VoiceState.SPEAKING
+                ttsManager.speak(errorMsg) {
+                    voiceState = VoiceState.IDLE
                 }
             } catch (e: Exception) {
                 val errorMsg = when {

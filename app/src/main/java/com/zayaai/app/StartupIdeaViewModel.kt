@@ -45,7 +45,8 @@ class StartupIdeaViewModel : ViewModel() {
             try {
                 generatedIdea = AIService.generate(
                     prompt = prompt,
-                    systemPrompt = "You are a world-class startup advisor and venture capitalist with deep expertise in technology, business models, and market analysis. Generate creative, feasible, and detailed startup ideas. Use clear formatting with emojis and bold headers. Be specific with numbers and actionable advice."
+                    systemPrompt = "You are a world-class startup advisor and venture capitalist with deep expertise in technology, business models, and market analysis. Generate creative, feasible, and detailed startup ideas. Use clear formatting with emojis and bold headers. Be specific with numbers and actionable advice.",
+                    feature = AIUsageFeature.STARTUP_IDEA
                 )
             } catch (e: Exception) {
                 generatedIdea = "Error: ${e.localizedMessage ?: "Failed to generate startup idea."}"
@@ -89,7 +90,8 @@ class StartupIdeaViewModel : ViewModel() {
             try {
                 generatedIdea = AIService.generate(
                     prompt = prompt,
-                    systemPrompt = "You are a world-class startup advisor and venture capitalist. Generate creative, feasible, and detailed startup ideas. Use clear formatting with emojis and bold headers. Be specific and actionable."
+                    systemPrompt = "You are a world-class startup advisor and venture capitalist. Generate creative, feasible, and detailed startup ideas. Use clear formatting with emojis and bold headers. Be specific and actionable.",
+                    feature = AIUsageFeature.STARTUP_IDEA
                 )
             } catch (e: Exception) {
                 generatedIdea = "Error: ${e.localizedMessage ?: "Failed to generate startup idea."}"

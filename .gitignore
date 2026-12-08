@@ -32,4 +32,8 @@ cloudflare-worker/node_modules/
 cloudflare-worker/.wrangler/
 
 *.aab
+*.apk
 *.pem
+JSON/
+**/client_secret*.json
+backend/serviceAccountKey.json

@@ -18,6 +18,10 @@ class AiZayaApplication : Application() {
         // Initialize Firebase
         FirebaseApp.initializeApp(this)
 
+        // Initialize Centralized AI Usage Gate & Subscription Coordinator
+        AIService.initialize(this)
+        SubscriptionCoordinator.getInstance(this)
+
         // Initialize Google Mobile Ads SDK (AdMob)
         AdMobManager.initializeMobileAds(this)
 

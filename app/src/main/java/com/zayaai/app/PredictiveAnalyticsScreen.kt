@@ -29,7 +29,7 @@ fun PredictiveAnalyticsScreen(
     paddingValues: PaddingValues
 ) {
     val context = LocalContext.current
-    val primaryPurple = Color(0xFF7138E8)
+    val primaryPurple = Color(0xFFC65A32)
 
     LaunchedEffect(Unit) {
         viewModel.loadProjects(context)

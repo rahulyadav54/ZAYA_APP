@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -95,7 +95,8 @@ class PromptEngineerViewModel : ViewModel() {
 
                 val aiResponse = AIService.generate(
                     prompt = "Generate optimized AI prompts for this goal: $userGoal",
-                    systemPrompt = systemPrompt
+                    systemPrompt = systemPrompt,
+                    feature = AIUsageFeature.PROMPT_ENGINEER
                 )
 
                 result = parseResponse(aiResponse)
@@ -149,7 +150,8 @@ class PromptEngineerViewModel : ViewModel() {
 
                 val aiResponse = AIService.generate(
                     prompt = "Optimize this prompt: $existingPrompt",
-                    systemPrompt = systemPrompt
+                    systemPrompt = systemPrompt,
+                    feature = AIUsageFeature.PROMPT_ENGINEER
                 )
 
                 result = parseResponse(aiResponse)

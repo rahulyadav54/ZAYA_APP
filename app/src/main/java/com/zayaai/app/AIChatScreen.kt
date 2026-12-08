@@ -390,18 +390,18 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
                 .clip(CircleShape)
                 .background(
                     Brush.linearGradient(
-                        listOf(Color(0xFF7C3AED), Color(0xFF6366F1), Color(0xFF38BDF8))
+                        listOf(Color(0xFFC65A32), Color(0xFFE88A63), Color(0xFFD5AD69))
                     )
                 )
                 .padding(2.dp)
                 .clip(CircleShape)
-                .background(if (isDark) Color(0xFF141527) else Color.White),
+                .background(if (isDark) Color(0xFF1D201D) else Color.White),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.AutoAwesome,
                 contentDescription = null,
-                tint = Color(0xFF7C3AED),
+                tint = Color(0xFFC65A32),
                 modifier = Modifier.size(32.dp)
             )
         }
@@ -412,13 +412,13 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp
             ),
-            color = if (isDark) Color.White else Color(0xFF0F172A)
+            color = if (isDark) Color.White else Color(0xFF252B27)
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             "Your Futuristic AI Assistant for study, code, and productivity.",
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
             textAlign = TextAlign.Center
         )
 
@@ -431,7 +431,7 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
                 letterSpacing = 1.1.sp,
                 fontSize = 11.sp
             ),
-            color = Color(0xFF7C3AED)
+            color = Color(0xFFC65A32)
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -439,10 +439,10 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
         suggestions.forEach { suggestion ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = if (isDark) Color(0xFF141527) else Color(0xFFFFFFFF),
+                color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (isDark) Color(0xFF232544) else Color(0xFFE2E8F0)
+                    if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3)
                 ),
                 shadowElevation = if (isDark) 0.dp else 1.dp,
                 modifier = Modifier
@@ -462,12 +462,12 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
                             fontWeight = FontWeight.Medium,
                             fontSize = 13.sp
                         ),
-                        color = if (isDark) Color(0xFFF1F5F9) else Color(0xFF1E293B)
+                        color = if (isDark) Color(0xFFF1F5F9) else Color(0xFF252B27)
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                         contentDescription = null,
-                        tint = Color(0xFF7C3AED),
+                        tint = Color(0xFFC65A32),
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -507,7 +507,7 @@ fun ChatMessageBubble(
                     .size(34.dp)
                     .clip(CircleShape)
                     .background(
-                        Brush.linearGradient(listOf(Color(0xFF7C3AED), Color(0xFF6366F1), Color(0xFF38BDF8)))
+                        Brush.linearGradient(listOf(Color(0xFFC65A32), Color(0xFFE88A63), Color(0xFFD5AD69)))
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -537,7 +537,7 @@ fun ChatMessageBubble(
                 ) {
                     Column(
                         modifier = Modifier
-                            .background(Brush.linearGradient(listOf(Color(0xFF7C3AED), Color(0xFF6366F1))))
+                            .background(Brush.linearGradient(listOf(Color(0xFFC65A32), Color(0xFFE88A63))))
                             .padding(horizontal = 14.dp, vertical = 12.dp)
                     ) {
                         if (message.attachmentName != null) {
@@ -588,10 +588,10 @@ fun ChatMessageBubble(
                 // Professional ChatGPT-Quality AI Response Card
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = if (isDark) Color(0xFF141527) else Color(0xFFFFFFFF),
+                    color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
                     border = BorderStroke(
                         1.dp,
-                        if (isDark) Color(0xFF232544) else Color(0xFFE2E8F0)
+                        if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3)
                     ),
                     shadowElevation = if (isDark) 0.dp else 1.5.dp,
                     modifier = Modifier.fillMaxWidth()
@@ -613,26 +613,26 @@ fun ChatMessageBubble(
                                         letterSpacing = 0.6.sp,
                                         fontSize = 12.sp
                                     ),
-                                    color = if (isDark) Color(0xFFA5B4FC) else Color(0xFF6366F1)
+                                    color = if (isDark) Color(0xFFA5B4FC) else Color(0xFFE88A63)
                                 )
                                 Text(
                                     text = " • Nemotron 3 Ultra",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                    color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                                    color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
                                 )
                             }
 
                             Text(
                                 text = formatTimestamp(message.timestamp),
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
-                                color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                                color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
                             )
                         }
 
                         // Rich Markdown Body
                         MarkdownText(
                             text = message.text,
-                            color = if (isDark) Color(0xFFF1F5F9) else Color(0xFF0F172A),
+                            color = if (isDark) Color(0xFFF1F5F9) else Color(0xFF252B27),
                             lineHeight = 24.sp
                         )
 
@@ -665,7 +665,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.ContentCopy,
                                         contentDescription = "Copy Response",
-                                        tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                                        tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -684,7 +684,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = if (isSpeakingThisMessage) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
                                         contentDescription = if (isSpeakingThisMessage) "Stop Speaking" else "Read Aloud",
-                                        tint = if (isSpeakingThisMessage) Color(0xFF10B981) else if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                                        tint = if (isSpeakingThisMessage) Color(0xFF10B981) else if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
                                         modifier = Modifier.size(17.dp)
                                     )
                                 }
@@ -697,7 +697,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.Share,
                                         contentDescription = "Share Response",
-                                        tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                                        tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -710,7 +710,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.Refresh,
                                         contentDescription = "Regenerate Response",
-                                        tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                                        tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -748,7 +748,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.ThumbUp,
                                         contentDescription = "Good response",
-                                        tint = if (feedback == true) Color(0xFF10B981) else if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8),
+                                        tint = if (feedback == true) Color(0xFF10B981) else if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8),
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -765,7 +765,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.ThumbDown,
                                         contentDescription = "Bad response",
-                                        tint = if (feedback == false) Color(0xFFEF4444) else if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8),
+                                        tint = if (feedback == false) Color(0xFFEF4444) else if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8),
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }

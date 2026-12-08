@@ -1,5 +1,6 @@
 package com.zayaai.app
 
+import android.content.Context
 import android.util.Log
 import com.google.gson.*
 import com.google.gson.annotations.SerializedName
@@ -19,6 +20,7 @@ import retrofit2.http.POST
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 // --- OpenRouter / Nemotron API Models ---
@@ -64,14 +66,19 @@ data class GatewayChatRequest(
     val messages: List<OpenRouterMessage>,
     val model: String = AIService.NEMOTRON_PRIMARY,
     val temperature: Double = 0.7,
-    val max_tokens: Int = 4096
+    val max_tokens: Int = 4096,
+    val requestId: String? = null,
+    val aiFeature: String? = null,
+    val deferCommit: Boolean = false
 )
 
 data class GatewayChatResponse(
     val response: String? = null,
     val model: String? = null,
     val provider: String? = null,
-    val error: String? = null
+    val error: String? = null,
+    val code: String? = null,
+    val requestId: String? = null
 )
 
 interface OpenRouterDirectApi {
@@ -98,6 +105,17 @@ interface OpenRouterDirectApi {
 object AIService {
 
     private const val TAG = "AIService"
+
+    @Volatile
+    private var appContext: Context? = null
+
+    fun initialize(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    private fun coordinatorOrNull(): SubscriptionCoordinator? {
+        return appContext?.let { SubscriptionCoordinator.getInstance(it) }
+    }
 
     // Primary Frontier Reasoning Model IDs (Enforcing ₹0 Budget with Verified Free Tiers)
     const val NEMOTRON_PRIMARY = "nvidia/nemotron-3-ultra-550b-a55b:free"
@@ -187,10 +205,23 @@ object AIService {
         maxTokens: Int = 4096,
         temperature: Double = 0.7,
         model: String = NEMOTRON_PRIMARY,
+        feature: AIUsageFeature = AIUsageFeature.AI_CHAT,
+        requestId: String = UUID.randomUUID().toString(),
+        deferCommit: Boolean = false,
         onThinking: (Boolean) -> Unit = {},
         onChunk: (String) -> Unit
     ): String = withContext(Dispatchers.IO) {
 
+        val coordinator = coordinatorOrNull()
+        val cachedEnt = coordinator?.entitlement?.value
+        if (coordinator != null && cachedEnt != null && cachedEnt.isSyncedWithServer && !SubscriptionRulesEngine.canExecuteAiPrompt(cachedEnt)) {
+            withContext(Dispatchers.Main) {
+                coordinator.requestPaywall(feature = feature, exhaustedQuota = true)
+            }
+            throw UpgradeRequiredException(cachedEnt, feature)
+        }
+
+        val idToken = coordinator?.getFirebaseIdToken()
         val fullTextBuilder = StringBuilder()
         var streamSucceeded = false
         var lastError: String? = null
@@ -202,6 +233,9 @@ object AIService {
                 put("model", model)
                 put("temperature", temperature)
                 put("max_tokens", maxTokens)
+                put("requestId", requestId)
+                put("aiFeature", feature.wireId)
+                put("deferCommit", deferCommit)
                 val msgsArray = JSONArray()
                 messages.forEach { msg ->
                     msgsArray.put(JSONObject().apply {
@@ -213,14 +247,18 @@ object AIService {
             }
 
             val requestBody = jsonPayload.toString().toRequestBody("application/json; charset=utf-8".toMediaType())
-            val request = Request.Builder()
+            val reqBuilder = Request.Builder()
                 .url(streamUrl)
                 .post(requestBody)
                 .header("Accept", "text/event-stream")
                 .header("X-Title", "AI ZAYA")
-                .build()
+                .header("x-request-id", requestId)
+                .header("x-ai-feature", feature.wireId)
+            if (!idToken.isNullOrBlank()) {
+                reqBuilder.header("Authorization", "Bearer $idToken")
+            }
 
-            val response = okHttpClient.newCall(request).execute()
+            val response = okHttpClient.newCall(reqBuilder.build()).execute()
             if (response.isSuccessful && response.body != null) {
                 val reader = BufferedReader(InputStreamReader(response.body!!.byteStream(), Charsets.UTF_8))
                 var line: String?
@@ -246,6 +284,14 @@ object AIService {
                                 withContext(Dispatchers.Main) { onThinking(isThinking) }
                                 continue
                             }
+                            if (json.has("type") && json.getString("type") == "entitlement") {
+                                json.optJSONObject("entitlement")?.let { entJson ->
+                                    coordinator?.let {
+                                        it.updateAuthoritativeEntitlement(it.parseEntitlementJson(entJson, synced = true))
+                                    }
+                                }
+                                continue
+                            }
                             if (json.has("type") && json.getString("type") == "content") {
                                 val delta = json.getString("delta")
                                 fullTextBuilder.append(delta)
@@ -263,11 +309,14 @@ object AIService {
                 streamSucceeded = true
             } else {
                 val errBody = response.body?.string()
-                lastError = mapErrorMessage(response.code, errBody)
+                val errCode = response.code
                 response.close()
+                handleAccessControlRejection(errCode, errBody, coordinator, feature)
+                lastError = mapErrorMessage(errCode, errBody)
             }
         } catch (e: CancellationException) {
-            // User pressed "Stop Generation"
+            throw e
+        } catch (e: UpgradeRequiredException) {
             throw e
         } catch (e: Exception) {
             lastError = e.message
@@ -278,29 +327,34 @@ object AIService {
             return@withContext sanitizeReasoning(fullTextBuilder.toString())
         }
 
-        // 2. Direct OpenRouter fallback if API key configured in local/debug build
+        // 2. Direct OpenRouter fallback ONLY if debug key configured AND user is allowed
         val directKey = BuildConfig.OPENROUTER_API_KEY
         if (!directKey.isNullOrBlank() && directKey != "your_openrouter_api_key_here") {
-            try {
-                Log.i(TAG, "Attempting direct OpenRouter streaming fallback...")
-                val directResult = streamDirectOpenRouter(messages, model, temperature, maxTokens, onThinking, onChunk)
-                return@withContext sanitizeReasoning(directResult)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                lastError = e.message
+            val ent = coordinator?.entitlement?.value
+            if (ent == null || SubscriptionRulesEngine.canExecuteAiPrompt(ent)) {
+                try {
+                    Log.i(TAG, "Attempting direct OpenRouter streaming fallback...")
+                    val directResult = streamDirectOpenRouter(messages, model, temperature, maxTokens, onThinking, onChunk)
+                    return@withContext sanitizeReasoning(directResult)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    lastError = e.message
+                }
             }
         }
 
-        // 3. Fallback to non-streaming chat endpoint
+        // 3. Fallback to non-streaming chat endpoint (reuses same requestId for idempotency)
         try {
-            val nonStreamResult = chat(messages, maxTokens, temperature, model)
+            val nonStreamResult = chat(messages, maxTokens, temperature, model, feature, requestId, deferCommit)
             val sanitized = sanitizeReasoning(nonStreamResult)
             withContext(Dispatchers.Main) {
                 onThinking(false)
                 onChunk(sanitized)
             }
             return@withContext sanitized
+        } catch (e: UpgradeRequiredException) {
+            throw e
         } catch (e: Exception) {
             throw IOException(lastError ?: e.message ?: "Failed to generate AI response.")
         }
@@ -410,8 +464,21 @@ object AIService {
         messages: List<OpenRouterMessage>,
         maxTokens: Int = 4096,
         temperature: Double = 0.7,
-        model: String = NEMOTRON_PRIMARY
+        model: String = NEMOTRON_PRIMARY,
+        feature: AIUsageFeature = AIUsageFeature.AI_CHAT,
+        requestId: String = UUID.randomUUID().toString(),
+        deferCommit: Boolean = false
     ): String = withContext(Dispatchers.IO) {
+        val coordinator = coordinatorOrNull()
+        val cachedEnt = coordinator?.entitlement?.value
+        if (coordinator != null && cachedEnt != null && cachedEnt.isSyncedWithServer && !SubscriptionRulesEngine.canExecuteAiPrompt(cachedEnt)) {
+            withContext(Dispatchers.Main) {
+                coordinator.requestPaywall(feature = feature, exhaustedQuota = true)
+            }
+            throw UpgradeRequiredException(cachedEnt, feature)
+        }
+
+        val idToken = coordinator?.getFirebaseIdToken()
         var lastError = "Unable to reach AI gateway or model."
 
         // 1. Try Production Backend Gateway
@@ -421,56 +488,77 @@ object AIService {
                 messages = messages,
                 model = model,
                 temperature = temperature,
-                max_tokens = maxTokens
+                max_tokens = maxTokens,
+                requestId = requestId,
+                aiFeature = feature.wireId,
+                deferCommit = deferCommit
             )
             val requestBody = gson.toJson(payload).toRequestBody("application/json; charset=utf-8".toMediaType())
-            val request = Request.Builder()
+            val reqBuilder = Request.Builder()
                 .url(chatUrl)
                 .post(requestBody)
                 .header("X-Title", "AI ZAYA")
-                .build()
+                .header("x-request-id", requestId)
+                .header("x-ai-feature", feature.wireId)
+            if (!idToken.isNullOrBlank()) {
+                reqBuilder.header("Authorization", "Bearer $idToken")
+            }
 
-            val response = okHttpClient.newCall(request).execute()
+            val response = okHttpClient.newCall(reqBuilder.build()).execute()
             val responseString = response.body?.string()
+            val statusCode = response.code
+            response.close()
 
             if (response.isSuccessful && !responseString.isNullOrBlank()) {
+                val rootJson = try { JSONObject(responseString) } catch (_: Exception) { null }
+                rootJson?.optJSONObject("entitlement")?.let { entJson ->
+                    coordinator?.let {
+                        it.updateAuthoritativeEntitlement(it.parseEntitlementJson(entJson, synced = true))
+                    }
+                }
                 val gatewayRes = gson.fromJson(responseString, GatewayChatResponse::class.java)
                 if (!gatewayRes.response.isNullOrBlank()) {
                     return@withContext sanitizeReasoning(gatewayRes.response)
                 }
             } else {
-                lastError = mapErrorMessage(response.code, responseString)
+                handleAccessControlRejection(statusCode, responseString, coordinator, feature)
+                lastError = mapErrorMessage(statusCode, responseString)
             }
+        } catch (e: UpgradeRequiredException) {
+            throw e
         } catch (e: Exception) {
             lastError = e.message ?: "Connection error"
         }
 
-        // 2. Direct OpenRouter fallback if API key present in build
+        // 2. Direct OpenRouter fallback if API key present in debug build
         val apiKey = BuildConfig.OPENROUTER_API_KEY
         if (!apiKey.isNullOrBlank() && apiKey != "your_openrouter_api_key_here") {
-            try {
-                val request = OpenRouterRequest(
-                    model = model,
-                    messages = messages,
-                    max_tokens = maxTokens,
-                    temperature = temperature
-                )
-                val response = directOpenRouterApi.chatCompletion(
-                    authHeader = "Bearer $apiKey",
-                    referer = "https://aizaya.app",
-                    title = "AI ZAYA",
-                    request = request
-                )
-                if (response.isSuccessful) {
-                    val content = response.body()?.choices?.firstOrNull()?.message?.content
-                    if (!content.isNullOrBlank()) {
-                        return@withContext sanitizeReasoning(content)
+            val ent = coordinator?.entitlement?.value
+            if (ent == null || SubscriptionRulesEngine.canExecuteAiPrompt(ent)) {
+                try {
+                    val request = OpenRouterRequest(
+                        model = model,
+                        messages = messages,
+                        max_tokens = maxTokens,
+                        temperature = temperature
+                    )
+                    val response = directOpenRouterApi.chatCompletion(
+                        authHeader = "Bearer $apiKey",
+                        referer = "https://aizaya.app",
+                        title = "AI ZAYA",
+                        request = request
+                    )
+                    if (response.isSuccessful) {
+                        val content = response.body()?.choices?.firstOrNull()?.message?.content
+                        if (!content.isNullOrBlank()) {
+                            return@withContext sanitizeReasoning(content)
+                        }
+                    } else {
+                        lastError = mapErrorMessage(response.code(), response.errorBody()?.string())
                     }
-                } else {
-                    lastError = mapErrorMessage(response.code(), response.errorBody()?.string())
+                } catch (e: Exception) {
+                    lastError = e.message ?: "OpenRouter network error"
                 }
-            } catch (e: Exception) {
-                lastError = e.message ?: "OpenRouter network error"
             }
         }
 
@@ -495,13 +583,101 @@ object AIService {
     /**
      * Send a single prompt with an optional system prompt and get a text response.
      */
-    suspend fun generate(prompt: String, systemPrompt: String? = null): String {
+    suspend fun generate(
+        prompt: String,
+        systemPrompt: String? = null,
+        feature: AIUsageFeature = AIUsageFeature.AI_CHAT,
+        requestId: String = UUID.randomUUID().toString(),
+        deferCommit: Boolean = false
+    ): String {
         return chat(
             messages = buildList {
                 if (systemPrompt != null) add(OpenRouterMessage("system", systemPrompt))
                 add(OpenRouterMessage("user", prompt))
-            }
+            },
+            feature = feature,
+            requestId = requestId,
+            deferCommit = deferCommit
         )
+    }
+
+    /**
+     * Explicit completion hook for multi-step / deferred-commit AI jobs (e.g. PPTX generation, Study Suite).
+     */
+    suspend fun completeDeferredJob(requestId: String, feature: AIUsageFeature) = withContext(Dispatchers.IO) {
+        val coordinator = coordinatorOrNull() ?: return@withContext
+        val token = coordinator.getFirebaseIdToken() ?: return@withContext
+        try {
+            val payload = JSONObject().apply {
+                put("requestId", requestId)
+                put("aiFeature", feature.wireId)
+            }
+            val req = Request.Builder()
+                .url("${backendBaseUrl}api/ai/job/complete")
+                .header("Authorization", "Bearer $token")
+                .post(payload.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
+                .build()
+            okHttpClient.newCall(req).execute().use { resp ->
+                val raw = resp.body?.string() ?: return@use
+                if (resp.isSuccessful) {
+                    val json = JSONObject(raw)
+                    json.optJSONObject("entitlement")?.let { entJson ->
+                        coordinator.updateAuthoritativeEntitlement(coordinator.parseEntitlementJson(entJson, synced = true))
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "completeDeferredJob failed: ${e.message}")
+        }
+    }
+
+    /**
+     * Explicit cancellation hook so failed long-running jobs never consume a free prompt.
+     */
+    suspend fun cancelDeferredJob(requestId: String, reason: String = "FAILED") = withContext(Dispatchers.IO) {
+        val coordinator = coordinatorOrNull() ?: return@withContext
+        val token = coordinator.getFirebaseIdToken() ?: return@withContext
+        try {
+            val payload = JSONObject().apply {
+                put("requestId", requestId)
+                put("reason", reason)
+            }
+            val req = Request.Builder()
+                .url("${backendBaseUrl}api/ai/job/cancel")
+                .header("Authorization", "Bearer $token")
+                .post(payload.toString().toRequestBody("application/json; charset=utf-8".toMediaType()))
+                .build()
+            okHttpClient.newCall(req).execute().close()
+        } catch (_: Exception) {
+        }
+    }
+
+    private suspend fun handleAccessControlRejection(
+        statusCode: Int,
+        errBody: String?,
+        coordinator: SubscriptionCoordinator?,
+        feature: AIUsageFeature
+    ) {
+        if (statusCode == 402 && !errBody.isNullOrBlank()) {
+            val json = try { JSONObject(errBody) } catch (_: Exception) { null }
+            val entJson = json?.optJSONObject("entitlement")
+            val updatedEnt = if (entJson != null && coordinator != null) {
+                coordinator.parseEntitlementJson(entJson, synced = true).also {
+                    coordinator.updateAuthoritativeEntitlement(it)
+                }
+            } else {
+                coordinator?.entitlement?.value ?: EntitlementState(aiPromptUsage = 2, aiPromptLimit = 2)
+            }
+            val msg = json?.optString("error")?.ifBlank { null }
+                ?: "You've used your ${updatedEnt.aiPromptLimit} free AI prompts. Upgrade to AI ZAYA Pro to continue using all your favorite AI tools."
+            withContext(Dispatchers.Main) {
+                coordinator?.requestPaywall(feature = feature, exhaustedQuota = true, message = msg)
+            }
+            throw UpgradeRequiredException(updatedEnt, feature, msg)
+        }
+        if (statusCode == 401) {
+            throw IOException("Authentication required. Please sign in to use AI ZAYA tools.")
+        }
     }
 
     suspend fun chatWithVision(

@@ -1,4 +1,4 @@
-﻿package com.zayaai.app
+package com.zayaai.app
 
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -122,9 +122,9 @@ fun VoiceAssistantScreen(
                         Color(0xFF000000)
                     ) else listOf(
                         Color(0xFFFAFAFE),
-                        Color(0xFFF3E8FF),
-                        Color(0xFFEDE9FE),
-                        Color(0xFFF8FAFC)
+                        Color(0xFFFFF9EE),
+                        Color(0xFFF7E8DB),
+                        Color(0xFFF8F4EC)
                     )
                 )
             )
@@ -194,7 +194,7 @@ fun VoiceAssistantScreen(
                 Surface(
                     color = if (isDark) Color.White.copy(alpha = 0.06f) else Color(0xFFFFFFFF),
                     shape = RoundedCornerShape(20.dp),
-                    border = if (isDark) null else BorderStroke(1.dp, Color(0xFFE2E8F0)),
+                    border = if (isDark) null else BorderStroke(1.dp, Color(0xFFE9E0D3)),
                     shadowElevation = if (isDark) 0.dp else 2.dp
                 ) {
                     Row(
@@ -207,7 +207,7 @@ fun VoiceAssistantScreen(
                                 .size(8.dp)
                                 .background(
                                     when (voiceState) {
-                                        VoiceState.LISTENING -> if (isDark) Color(0xFF00E5FF) else Color(0xFF2563EB)
+                                        VoiceState.LISTENING -> if (isDark) Color(0xFFD5AD69) else Color(0xFF176B50)
                                         VoiceState.PROCESSING -> Color(0xFFAD1DEB)
                                         VoiceState.SPEAKING -> if (isDark) Color(0xFF00E676) else Color(0xFF10B981)
                                         VoiceState.IDLE -> if (isDark) Color.White.copy(alpha = 0.3f) else Color(0xFF94A3B8)
@@ -222,7 +222,7 @@ fun VoiceAssistantScreen(
                                 fontWeight = FontWeight.Medium,
                                 letterSpacing = 1.sp
                             ),
-                            color = if (isDark) Color.White.copy(alpha = 0.7f) else Color(0xFF1E293B)
+                            color = if (isDark) Color.White.copy(alpha = 0.7f) else Color(0xFF252B27)
                         )
                     }
                 }
@@ -235,9 +235,9 @@ fun VoiceAssistantScreen(
                 exit = fadeOut() + shrinkVertically()
             ) {
                 Surface(
-                    color = if (isDark) Color(0xFF7C3AED).copy(alpha = 0.15f) else Color(0xFF7C3AED).copy(alpha = 0.08f),
+                    color = if (isDark) Color(0xFFC65A32).copy(alpha = 0.15f) else Color(0xFFC65A32).copy(alpha = 0.08f),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, Color(0xFF7C3AED).copy(alpha = 0.35f)),
+                    border = BorderStroke(1.dp, Color(0xFFC65A32).copy(alpha = 0.35f)),
                     modifier = Modifier
                         .fillMaxWidth(0.9f)
                         .padding(top = 8.dp)
@@ -250,14 +250,14 @@ fun VoiceAssistantScreen(
                         Icon(
                             Icons.Rounded.Handyman,
                             contentDescription = null,
-                            tint = Color(0xFF7C3AED),
+                            tint = Color(0xFFC65A32),
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             "In-App Tools Control Active • Say 'Open AI Chat', 'Calculator', 'Events Hub'...",
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, fontWeight = FontWeight.Medium),
-                            color = if (isDark) Color(0xFFDDD6FE) else Color(0xFF6D28D9),
+                            color = if (isDark) Color(0xFFDDD6FE) else Color(0xFF9F452A),
                             textAlign = TextAlign.Center
                         )
                     }
@@ -373,7 +373,7 @@ fun VoiceAssistantScreen(
                         Text(
                             text = partialText,
                             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Light),
-                            color = if (isDark) Color(0xFF00E5FF).copy(alpha = 0.8f) else Color(0xFF7C3AED),
+                            color = if (isDark) Color(0xFFD5AD69).copy(alpha = 0.8f) else Color(0xFFC65A32),
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
@@ -423,7 +423,7 @@ fun VoiceAssistantScreen(
                                 .background(if (isDark) Color.White.copy(alpha = 0.04f) else Color(0xFFFFFFFF))
                                 .border(
                                     1.dp,
-                                    if (isDark) Color.White.copy(alpha = 0.06f) else Color(0xFFE2E8F0),
+                                    if (isDark) Color.White.copy(alpha = 0.06f) else Color(0xFFE9E0D3),
                                     RoundedCornerShape(16.dp)
                                 )
                                 .padding(16.dp)
@@ -431,7 +431,7 @@ fun VoiceAssistantScreen(
                             Text(
                                 text = aiResponse,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDark) Color.White.copy(alpha = 0.85f) else Color(0xFF0F172A),
+                                color = if (isDark) Color.White.copy(alpha = 0.85f) else Color(0xFF252B27),
                                 maxLines = 4,
                                 overflow = TextOverflow.Ellipsis,
                                 lineHeight = 22.sp
@@ -509,14 +509,14 @@ private fun BottomControlButton(
             modifier = Modifier
                 .size(42.dp)
                 .background(
-                    if (isActive) (if (isDark) Color(0xFF00E5FF).copy(alpha = 0.15f) else PrimaryPurple.copy(alpha = 0.15f))
+                    if (isActive) (if (isDark) Color(0xFFD5AD69).copy(alpha = 0.15f) else PrimaryPurple.copy(alpha = 0.15f))
                     else if (isDark) Color.White.copy(alpha = 0.05f) else Color(0xFFFFFFFF),
                     CircleShape
                 )
                 .border(
                     1.dp,
-                    if (isActive) (if (isDark) Color(0xFF00E5FF).copy(alpha = 0.4f) else PrimaryPurple.copy(alpha = 0.4f))
-                    else if (isDark) Color.Transparent else Color(0xFFE2E8F0),
+                    if (isActive) (if (isDark) Color(0xFFD5AD69).copy(alpha = 0.4f) else PrimaryPurple.copy(alpha = 0.4f))
+                    else if (isDark) Color.Transparent else Color(0xFFE9E0D3),
                     CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -524,7 +524,7 @@ private fun BottomControlButton(
             Icon(
                 icon,
                 contentDescription = label,
-                tint = if (isActive) (if (isDark) Color(0xFF00E5FF) else PrimaryPurple)
+                tint = if (isActive) (if (isDark) Color(0xFFD5AD69) else PrimaryPurple)
                 else if (isDark) Color.White.copy(alpha = if (enabled) 0.5f else 0.2f)
                 else if (enabled) Color(0xFF475569) else Color(0xFF94A3B8),
                 modifier = Modifier.size(20.dp)
@@ -534,7 +534,7 @@ private fun BottomControlButton(
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
-            color = if (isActive) (if (isDark) Color(0xFF00E5FF).copy(alpha = 0.9f) else PrimaryPurple)
+            color = if (isActive) (if (isDark) Color(0xFFD5AD69).copy(alpha = 0.9f) else PrimaryPurple)
             else if (isDark) Color.White.copy(alpha = if (enabled) 0.5f else 0.2f)
             else if (enabled) Color(0xFF475569) else Color(0xFF94A3B8),
             fontSize = 10.sp,

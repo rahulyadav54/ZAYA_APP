@@ -84,7 +84,7 @@ fun BrandHeader(isDark: Boolean) {
             fontSize = 24.sp,
             fontWeight = FontWeight.ExtraBold,
             letterSpacing = 2.sp,
-            color = if (isDark) Color.White else Color(0xFF0F172A)
+            color = if (isDark) Color.White else Color(0xFF252B27)
         )
         Spacer(modifier = Modifier.height(3.dp))
         Text(
@@ -92,7 +92,7 @@ fun BrandHeader(isDark: Boolean) {
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 2.sp,
-            color = if (isDark) Color(0xFFA78BFA) else Color(0xFF7C3AED)
+            color = if (isDark) Color(0xFFD5AD69) else Color(0xFFC65A32)
         )
         Spacer(modifier = Modifier.height(5.dp))
         Text(
@@ -100,7 +100,7 @@ fun BrandHeader(isDark: Boolean) {
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 1.sp,
-            color = if (isDark) Color(0xFFA78BFA).copy(alpha = 0.85f) else Color(0xFF6D28D9)
+            color = if (isDark) Color(0xFFD5AD69).copy(alpha = 0.85f) else Color(0xFF9F452A)
         )
     }
 }
@@ -119,7 +119,7 @@ fun GoogleSignInUnavailableDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(20.dp),
-        containerColor = if (isDark) Color(0xFF141527) else Color.White,
+        containerColor = if (isDark) Color(0xFF1D201D) else Color.White,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -129,13 +129,13 @@ fun GoogleSignInUnavailableDialog(
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF7C3AED).copy(alpha = 0.12f)),
+                        .background(Color(0xFFC65A32).copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Info,
                         contentDescription = null,
-                        tint = Color(0xFF7C3AED),
+                        tint = Color(0xFFC65A32),
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -166,7 +166,7 @@ fun GoogleSignInUnavailableDialog(
                     onDismiss()
                     onTryAgain()
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7C3AED)),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC65A32)),
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
@@ -183,11 +183,11 @@ fun GoogleSignInUnavailableDialog(
                     onUseEmailLogin()
                 },
                 shape = RoundedCornerShape(10.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF7C3AED).copy(alpha = 0.4f))
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFC65A32).copy(alpha = 0.4f))
             ) {
                 Text(
                     text = "Use Email Login",
-                    color = Color(0xFF7C3AED),
+                    color = Color(0xFFC65A32),
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -238,7 +238,7 @@ fun AuthInputField(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isDark) Color(0xFFA78BFA) else Color(0xFF7C3AED),
+                tint = if (isDark) Color(0xFFD5AD69) else Color(0xFFC65A32),
                 modifier = Modifier.size(20.dp)
             )
         },
@@ -264,13 +264,13 @@ fun AuthInputField(
         modifier = fieldModifier,
         shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = if (isDark) Color(0xFFA855F7) else Color(0xFF7C3AED),
-            unfocusedBorderColor = if (isDark) Color(0xFF2E264E) else Color(0xFFE2E8F0),
+            focusedBorderColor = if (isDark) Color(0xFFE88A63) else Color(0xFFC65A32),
+            unfocusedBorderColor = if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3),
             focusedContainerColor = if (isDark) Color(0xFF130F24) else Color.White,
             unfocusedContainerColor = if (isDark) Color(0xFF100D1E) else Color(0xFFFBFBFE),
-            cursorColor = if (isDark) Color(0xFFA855F7) else Color(0xFF7C3AED),
-            focusedTextColor = if (isDark) Color.White else Color(0xFF0F172A),
-            unfocusedTextColor = if (isDark) Color.White else Color(0xFF0F172A)
+            cursorColor = if (isDark) Color(0xFFE88A63) else Color(0xFFC65A32),
+            focusedTextColor = if (isDark) Color.White else Color(0xFF252B27),
+            unfocusedTextColor = if (isDark) Color.White else Color(0xFF252B27)
         ),
         singleLine = true
     )
@@ -302,9 +302,9 @@ fun AuthCapsuleButton(
         val bgGradient = if (enabled) {
             Brush.horizontalGradient(
                 colors = listOf(
-                    Color(0xFF6D28D9),
-                    Color(0xFF7C3AED),
-                    Color(0xFF8B5CF6)
+                    Color(0xFF9F452A),
+                    Color(0xFFC65A32),
+                    Color(0xFFE88A63)
                 )
             )
         } else {
@@ -459,7 +459,7 @@ fun LoginScreen(
                     fontSize = 24.sp,
                     letterSpacing = (-0.5).sp
                 ),
-                color = if (isDark) Color.White else Color(0xFF0F172A),
+                color = if (isDark) Color.White else Color(0xFF252B27),
                 textAlign = TextAlign.Center
             )
 
@@ -468,7 +468,7 @@ fun LoginScreen(
             Text(
                 text = "Sign in to continue your AI learning journey.",
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
                 textAlign = TextAlign.Center
             )
 
@@ -521,8 +521,8 @@ fun LoginScreen(
                         checked = rememberMe,
                         onCheckedChange = { rememberMe = it },
                         colors = CheckboxDefaults.colors(
-                            checkedColor = Color(0xFF7C3AED),
-                            uncheckedColor = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                            checkedColor = Color(0xFFC65A32),
+                            uncheckedColor = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
                         ),
                         modifier = Modifier.size(20.dp)
                     )
@@ -533,7 +533,7 @@ fun LoginScreen(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         ),
-                        color = if (isDark) Color(0xFFE2E8F0) else Color(0xFF334155)
+                        color = if (isDark) Color(0xFFE9E0D3) else Color(0xFF334155)
                     )
                 }
 
@@ -543,7 +543,7 @@ fun LoginScreen(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold
                     ),
-                    color = Color(0xFF7C3AED),
+                    color = Color(0xFFC65A32),
                     modifier = Modifier
                         .clickable { onNavigateToForgotPassword() }
                         .padding(vertical = 4.dp)
@@ -583,7 +583,7 @@ fun LoginScreen(
             ) {
                 HorizontalDivider(
                     modifier = Modifier.weight(1f),
-                    color = if (isDark) Color(0xFF2E264E) else Color(0xFFE2E8F0)
+                    color = if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3)
                 )
                 Text(
                     text = "  OR  ",
@@ -591,11 +591,11 @@ fun LoginScreen(
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.sp
                     ),
-                    color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                    color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
                 )
                 HorizontalDivider(
                     modifier = Modifier.weight(1f),
-                    color = if (isDark) Color(0xFF2E264E) else Color(0xFFE2E8F0)
+                    color = if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3)
                 )
             }
 
@@ -630,7 +630,7 @@ fun LoginScreen(
                 Text(
                     text = "Don't have an account? ",
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
                 )
                 Text(
                     text = "Sign Up",
@@ -638,7 +638,7 @@ fun LoginScreen(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     ),
-                    color = Color(0xFF7C3AED),
+                    color = Color(0xFFC65A32),
                     modifier = Modifier
                         .clickable { onNavigateToRegister() }
                         .padding(4.dp)
@@ -654,7 +654,7 @@ fun LoginScreen(
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.sp
                 ),
-                color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -740,7 +740,7 @@ fun RegistrationScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Back",
-                        tint = if (isDark) Color.White else Color(0xFF0F172A),
+                        tint = if (isDark) Color.White else Color(0xFF252B27),
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -760,7 +760,7 @@ fun RegistrationScreen(
                     fontSize = 24.sp,
                     letterSpacing = (-0.5).sp
                 ),
-                color = if (isDark) Color.White else Color(0xFF0F172A),
+                color = if (isDark) Color.White else Color(0xFF252B27),
                 textAlign = TextAlign.Center
             )
 
@@ -769,7 +769,7 @@ fun RegistrationScreen(
             Text(
                 text = "Get started with AI ZAYA for smart learning and tools.",
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
                 textAlign = TextAlign.Center
             )
 
@@ -826,7 +826,7 @@ fun RegistrationScreen(
                     Text(
                         text = "Password Strength: ",
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                        color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                        color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
                     )
                     Text(
                         text = strengthLabel,
@@ -854,8 +854,8 @@ fun RegistrationScreen(
                                 .clip(RoundedCornerShape(3.dp))
                                 .background(
                                     if (isActive) strengthColor
-                                    else if (isDark) Color(0xFF2E264E)
-                                    else Color(0xFFE2E8F0)
+                                    else if (isDark) Color(0xFF343833)
+                                    else Color(0xFFE9E0D3)
                                 )
                         )
                     }
@@ -867,10 +867,10 @@ fun RegistrationScreen(
             // Real-Time Checklist (Neutral indicators for incomplete, green check for satisfied)
             Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = if (isDark) Color(0xFF130E26) else Color(0xFFF8FAFC),
+                color = if (isDark) Color(0xFF130E26) else Color(0xFFF8F4EC),
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (isDark) Color(0xFF2B214E) else Color(0xFFE2E8F0)
+                    if (isDark) Color(0xFF2B214E) else Color(0xFFE9E0D3)
                 ),
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -959,7 +959,7 @@ fun RegistrationScreen(
             ) {
                 HorizontalDivider(
                     modifier = Modifier.weight(1f),
-                    color = if (isDark) Color(0xFF2E264E) else Color(0xFFE2E8F0)
+                    color = if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3)
                 )
                 Text(
                     text = "  OR  ",
@@ -967,11 +967,11 @@ fun RegistrationScreen(
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.sp
                     ),
-                    color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                    color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
                 )
                 HorizontalDivider(
                     modifier = Modifier.weight(1f),
-                    color = if (isDark) Color(0xFF2E264E) else Color(0xFFE2E8F0)
+                    color = if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3)
                 )
             }
 
@@ -1006,7 +1006,7 @@ fun RegistrationScreen(
                 Text(
                     text = "Already have an account? ",
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                    color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
                 )
                 Text(
                     text = "Sign In",
@@ -1014,7 +1014,7 @@ fun RegistrationScreen(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     ),
-                    color = Color(0xFF7C3AED),
+                    color = Color(0xFFC65A32),
                     modifier = Modifier
                         .clickable { onNavigateToLogin() }
                         .padding(4.dp)
@@ -1030,7 +1030,7 @@ fun RegistrationScreen(
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.sp
                 ),
-                color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8)
+                color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -1054,7 +1054,7 @@ private fun RequirementRow(
         Icon(
             imageVector = if (isMet) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
             contentDescription = null,
-            tint = if (isMet) Color(0xFF16A34A) else if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8),
+            tint = if (isMet) Color(0xFF16A34A) else if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8),
             modifier = Modifier.size(15.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -1067,7 +1067,7 @@ private fun RequirementRow(
             color = if (isMet) {
                 if (isDark) Color(0xFF86EFAC) else Color(0xFF166534)
             } else {
-                if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+                if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
             }
         )
     }
@@ -1115,7 +1115,7 @@ fun ForgotPasswordScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Back",
-                        tint = if (isDark) Color.White else Color(0xFF0F172A),
+                        tint = if (isDark) Color.White else Color(0xFF252B27),
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -1134,7 +1134,7 @@ fun ForgotPasswordScreen(
                     fontSize = 24.sp,
                     letterSpacing = (-0.5).sp
                 ),
-                color = if (isDark) Color.White else Color(0xFF0F172A)
+                color = if (isDark) Color.White else Color(0xFF252B27)
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -1145,7 +1145,7 @@ fun ForgotPasswordScreen(
                     fontSize = 14.sp,
                     lineHeight = 22.sp
                 ),
-                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B),
+                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
@@ -1197,7 +1197,7 @@ fun ForgotPasswordScreen(
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 ),
-                color = Color(0xFF7C3AED),
+                color = Color(0xFFC65A32),
                 modifier = Modifier
                     .clickable { onNavigateBack() }
                     .padding(8.dp)

@@ -25,7 +25,7 @@ fun DrawerContent(
     onLogout: () -> Unit
 ) {
     val isDark = LocalIsDarkTheme.current
-    val bgColor = if (isDark) Color(0xFF0B0C16) else Color(0xFFF8F9FE)
+    val bgColor = if (isDark) com.zayaai.app.ui.theme.DarkBackground else com.zayaai.app.ui.theme.PearlBackground
 
     Column(
         modifier = Modifier
@@ -37,7 +37,11 @@ fun DrawerContent(
             .verticalScroll(rememberScrollState())
     ) {
         Spacer(modifier = Modifier.height(8.dp))
-        SidebarHeader(userName, userEmail)
+        SidebarHeader(
+            userName = userName,
+            userEmail = userEmail,
+            onProClick = { onItemSelected(Screen.SubscriptionManagement) }
+        )
         Spacer(modifier = Modifier.height(4.dp))
 
         if (userRole == "admin") {
@@ -63,6 +67,8 @@ fun DrawerContent(
             MenuItem(Screen.QuizGenerator, currentRoute == Screen.QuizGenerator.route) { onItemSelected(Screen.QuizGenerator) }
             MenuItem(Screen.PPTGenerator, currentRoute == Screen.PPTGenerator.route) { onItemSelected(Screen.PPTGenerator) }
             MenuItem(Screen.DocumentAnalyzer, currentRoute == Screen.DocumentAnalyzer.route) { onItemSelected(Screen.DocumentAnalyzer) }
+            MenuItem(Screen.HandwritingScanner, currentRoute == Screen.HandwritingScanner.route) { onItemSelected(Screen.HandwritingScanner) }
+            MenuItem(Screen.PredictiveAnalytics, currentRoute == Screen.PredictiveAnalytics.route) { onItemSelected(Screen.PredictiveAnalytics) }
 
             // Productivity
             SectionTitle("Productivity")
@@ -80,6 +86,7 @@ fun DrawerContent(
 
         // App Settings
         SectionTitle("General")
+        MenuItem(Screen.SubscriptionManagement, currentRoute == Screen.SubscriptionManagement.route) { onItemSelected(Screen.SubscriptionManagement) }
         MenuItem(Screen.Profile, currentRoute == Screen.Profile.route) { onItemSelected(Screen.Profile) }
         MenuItem(Screen.Settings, currentRoute == Screen.Settings.route) { onItemSelected(Screen.Settings) }
         MenuItem(Screen.About, currentRoute == Screen.About.route) { onItemSelected(Screen.About) }
@@ -115,7 +122,7 @@ fun DrawerContent(
                 fontSize = 11.sp,
                 letterSpacing = 1.sp
             ),
-            color = if (isDark) Color(0xFF64748B) else Color(0xFF94A3B8),
+            color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8),
             modifier = Modifier.padding(horizontal = 24.dp)
         )
         Spacer(modifier = Modifier.height(20.dp))
@@ -132,7 +139,7 @@ fun SectionTitle(title: String) {
             letterSpacing = 1.2.sp,
             fontSize = 11.sp
         ),
-        color = if (isDark) Color(0xFF7C3AED).copy(alpha = 0.85f) else Color(0xFF6B21A8),
+        color = if (isDark) Color(0xFFC65A32).copy(alpha = 0.85f) else Color(0xFFC65A32),
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
     )
 }
