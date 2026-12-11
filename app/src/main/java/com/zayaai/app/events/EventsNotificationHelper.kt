@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import com.zayaai.app.MainActivity
 import com.zayaai.app.R
 
@@ -34,8 +36,15 @@ object EventsNotificationHelper {
         title: String,
         message: String,
         subText: String? = "AI ZAYA Events"
-    ) {
+    ): Boolean {
         initNotificationChannel(context)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return false
+
+        val notificationManager = NotificationManagerCompat.from(context)
+        if (!notificationManager.areNotificationsEnabled()) return false
 
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -54,6 +63,9 @@ object EventsNotificationHelper {
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_EVENT)
+            .setWhen(System.currentTimeMillis())
+            .setShowWhen(true)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
 
@@ -61,11 +73,11 @@ object EventsNotificationHelper {
             builder.setSubText(subText)
         }
 
-        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
         try {
-            notificationManager?.notify(notificationId, builder.build())
+            notificationManager.notify(notificationId, builder.build())
+            return true
         } catch (_: SecurityException) {
-            // Android 13+ permission not yet granted by user
+            return false
         }
     }
 }

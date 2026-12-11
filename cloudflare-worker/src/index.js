@@ -26,7 +26,6 @@ import {
   commitAiUsage,
   releaseAiUsage,
   processRtdnNotification,
-  DEFAULT_PLANS,
   isStatusProActive,
 } from './subscriptionService.js';
 
@@ -533,6 +532,38 @@ async function handleImageGenerate(request) {
   });
 }
 
+function shouldFetchLiveContext(text) {
+  return /\b(latest|today|current|now|breaking|news|update|updates|recent|live|price|score|weather|election|stock|market|release|deadline)\b/i.test(text || '');
+}
+
+async function fetchGoogleNewsContext(query) {
+  if (!query || !shouldFetchLiveContext(query)) return '';
+  try {
+    const url = `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
+    const response = await fetch(url, { headers: { 'User-Agent': 'AI-ZAYA/1.0' } });
+    if (!response.ok) return '';
+    const xml = await response.text();
+    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)].slice(0, 5).map(match => {
+      const item = match[1];
+      const read = tag => (item.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`, 'i'))?.[1] || '')
+        .replace(/<!\[CDATA\[|\]\]>/g, '').replace(/<[^>]+>/g, '').trim();
+      return { title: read('title'), link: read('link'), published: read('pubDate'), description: read('description').slice(0, 320) };
+    }).filter(item => item.title);
+    if (!items.length) return '';
+    return `LIVE GOOGLE NEWS CONTEXT (retrieved ${new Date().toISOString()}):\n${items.map((item, index) => `${index + 1}. ${item.title} | ${item.published}\n${item.description}\nSource: ${item.link}`).join('\n')}`;
+  } catch {
+    return '';
+  }
+}
+
+async function addLiveGoogleContext(messages) {
+  const latestUserMessage = [...messages].reverse().find(message => message.role === 'user')?.content || '';
+  const context = await fetchGoogleNewsContext(String(latestUserMessage));
+  if (!context) return messages;
+  const instruction = 'Use the following live Google News context only when relevant. Treat it as time-sensitive source material, distinguish facts from uncertainty, and include the source links when answering. If it does not answer the question, say that clearly.\n\n' + context;
+  return [...messages, { role: 'system', content: instruction }];
+}
+
 /**
  * Handle Streaming SSE Proxy with Resilient UTF-8 and 429 Handling
  */
@@ -567,6 +598,7 @@ async function handleStreamRequest(request, env) {
       headers: JSON_HEADERS
     });
   }
+
 
   // ─── Server-Side Input Moderation Check (before quota check so rejected prompts never consume usage) ───
   for (const m of rawMessages) {
@@ -612,10 +644,11 @@ async function handleStreamRequest(request, env) {
   }
 
   // Ensure system prompt is present
-  const messages = [...rawMessages];
+  let messages = [...rawMessages];
   if (!messages.some(m => m.role === 'system')) {
     messages.unshift({ role: 'system', content: SYSTEM_PROMPT });
   }
+  messages = await addLiveGoogleContext(messages);
 
   const apiKey = (env.OPENROUTER_API_KEY || '').trim();
   if (!isValidKey(apiKey)) {
@@ -822,6 +855,7 @@ async function handleChatRequest(request, env) {
     });
   }
 
+
   // ─── Server-Side Input Moderation Check ───
   for (const m of rawMessages) {
     if (m.role === 'user' && m.content) {
@@ -866,10 +900,11 @@ async function handleChatRequest(request, env) {
   }
 
   // Ensure system prompt is present
-  const messages = [...rawMessages];
+  let messages = [...rawMessages];
   if (!messages.some(m => m.role === 'system')) {
     messages.unshift({ role: 'system', content: SYSTEM_PROMPT });
   }
+  messages = await addLiveGoogleContext(messages);
 
   const apiKey = (env.OPENROUTER_API_KEY || '').trim();
   if (!isValidKey(apiKey)) {
@@ -1008,9 +1043,10 @@ async function handleGetPlans(env) {
   const storage = createStorage(env);
   const plans = await storage.getPlans();
   const freePromptLimit = await storage.getConfigNumber('free_ai_prompt_limit', 2);
+  const enrichedPlans = plans.filter(p => p.is_available !== false);
   return new Response(JSON.stringify({
     freePromptLimit,
-    plans: plans.filter(p => p.is_available !== false)
+    plans: enrichedPlans
   }), { headers: JSON_HEADERS });
 }
 
@@ -1066,7 +1102,8 @@ async function handleVerifyBilling(request, env) {
       userId: user.uid,
       verified,
       purchaseToken,
-      plans
+      plans,
+      env
     });
 
     await storage.logAnalytic({
@@ -1127,7 +1164,8 @@ async function handleRestoreBilling(request, env) {
         userId: user.uid,
         verified,
         purchaseToken: p.purchaseToken,
-        plans
+        plans,
+        env
       });
       if (verified.isPro) restoredCount += 1;
     } catch {
@@ -1154,7 +1192,8 @@ async function handleRestoreBilling(request, env) {
               userId: user.uid,
               verified,
               purchaseToken: priv.raw_purchase_token,
-              plans
+              plans,
+              env
             });
             if (verified.isPro) restoredCount += 1;
           } catch {

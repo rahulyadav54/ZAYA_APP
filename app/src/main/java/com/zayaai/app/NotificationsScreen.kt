@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,7 +31,8 @@ import androidx.navigation.NavController
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
-import com.zayaai.app.ui.theme.LocalIsDarkTheme
+import com.zayaai.app.ui.theme.ZayaTheme
+import com.zayaai.app.ui.theme.ZayaThemePalette
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -57,9 +59,18 @@ fun NotificationsScreen(
     navController: NavController,
     innerPadding: PaddingValues
 ) {
-    val isDark = LocalIsDarkTheme.current
+    val palette = ZayaTheme.colors
+    val isDark = palette.isDark
     var selectedCategory by remember { mutableStateOf(NotificationCategory.ALL) }
-    var readIds by remember { mutableStateOf(setOf<String>()) }
+    val context = LocalContext.current
+    val readPrefs = remember { context.getSharedPreferences("ai_zaya_notifications", android.content.Context.MODE_PRIVATE) }
+    var readIds by remember {
+        mutableStateOf(readPrefs.getStringSet("read_ids", emptySet())?.toSet() ?: emptySet())
+    }
+    fun markRead(ids: Set<String>) {
+        readIds = ids
+        readPrefs.edit().putStringSet("read_ids", ids).apply()
+    }
 
     // Live notifications loaded from Firestore
     var liveAnnouncements by remember { mutableStateOf<List<AppNotificationItem>>(emptyList()) }
@@ -80,7 +91,10 @@ fun NotificationsScreen(
                     if (snapshot != null) {
                         liveAnnouncements = snapshot.documents.mapNotNull { doc ->
                             val title = doc.getString("title") ?: "Event Announcement"
-                            val msg = doc.getString("message") ?: ""
+                            val msg = doc.getString("message")
+                                ?: doc.getString("content")
+                                ?: doc.getString("description")
+                                ?: ""
                             val ts = doc.getLong("timestamp") ?: System.currentTimeMillis()
                             AppNotificationItem(
                                 id = "ann_${doc.id}",
@@ -103,7 +117,7 @@ fun NotificationsScreen(
     }
 
     // 2. Listen to User Registrations & Check-ins across Firestore
-    val currentEmail = auth.currentUser?.email ?: "mediarautahat@gmail.com"
+    val currentEmail = auth.currentUser?.email.orEmpty()
     DisposableEffect(currentUserId, currentEmail) {
         val listener = try {
             db.collectionGroup("registrations")
@@ -113,12 +127,8 @@ fun NotificationsScreen(
                         snapshot.documents.forEach { doc ->
                             val docUserId = doc.getString("userId") ?: ""
                             val docEmail = doc.getString("userEmail") ?: ""
-                            val docName = doc.getString("userName") ?: ""
-                            
                             val isMatch = (currentUserId.isNotBlank() && docUserId == currentUserId) ||
-                                (currentEmail.isNotBlank() && docEmail.equals(currentEmail, ignoreCase = true)) ||
-                                docEmail.equals("mediarautahat@gmail.com", ignoreCase = true) ||
-                                docName.contains("RAHUL", ignoreCase = true)
+                                (currentEmail.isNotBlank() && docEmail.equals(currentEmail, ignoreCase = true))
 
                             if (isMatch) {
                                 val eventTitle = doc.getString("eventTitle") ?: "Event"
@@ -239,11 +249,11 @@ fun NotificationsScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(innerPadding),
-        containerColor = if (isDark) Color(0xFF141614) else Color(0xFFF8F4EC),
+        containerColor = palette.background,
         topBar = {
             Surface(
-                color = if (isDark) Color(0xFF101222) else Color.White,
-                border = BorderStroke(1.dp, if (isDark) Color(0xFF1F223C) else Color(0xFFE9E0D3)),
+                color = palette.navBarBackground,
+                border = BorderStroke(1.dp, palette.border),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -262,7 +272,7 @@ fun NotificationsScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                                 contentDescription = "Back",
-                                tint = if (isDark) Color.White else Color(0xFF252B27)
+                                tint = palette.textPrimary
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
@@ -272,21 +282,21 @@ fun NotificationsScreen(
                                     text = "Notifications",
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (isDark) Color.White else Color(0xFF252B27)
+                                    color = palette.textPrimary
                                 )
                                 if (unreadCount > 0) {
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(Color(0xFFC65A32))
+                                            .background(palette.primary)
                                             .padding(horizontal = 6.dp, vertical = 2.dp)
                                     ) {
                                         Text(
                                             text = "$unreadCount new",
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color.White
+                                            color = palette.onPrimary
                                         )
                                     }
                                 }
@@ -294,7 +304,7 @@ fun NotificationsScreen(
                             Text(
                                 text = "Live event updates, check-ins, and announcements",
                                 fontSize = 11.sp,
-                                color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D)
+                                color = palette.textSecondary
                             )
                         }
                     }
@@ -302,14 +312,14 @@ fun NotificationsScreen(
                     if (unreadCount > 0) {
                         TextButton(
                             onClick = {
-                                readIds = allNotifications.map { it.id }.toSet()
+                                markRead(allNotifications.map { it.id }.toSet())
                             }
                         ) {
                             Text(
                                 text = "Mark all read",
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFC65A32)
+                                color = palette.primary
                             )
                         }
                     }
@@ -338,14 +348,14 @@ fun NotificationsScreen(
                     }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = if (isSelected) Color(0xFFC65A32) else if (isDark) Color(0xFF1D201D) else Color(0xFFEDF2F7),
+                        color = if (isSelected) palette.pillActiveBg else palette.pillInactiveBg,
                         modifier = Modifier.clickable { selectedCategory = cat }
                     ) {
                         Text(
                             text = label,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) Color.White else if (isDark) Color(0xFF94A3B8) else Color(0xFF475569),
+                            color = if (isSelected) palette.pillActiveText else palette.pillInactiveText,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
@@ -367,13 +377,13 @@ fun NotificationsScreen(
                             modifier = Modifier
                                 .size(64.dp)
                                 .clip(CircleShape)
-                                .background(if (isDark) Color(0xFF1D201D) else Color(0xFFEEF2F6)),
+                                .background(palette.surfaceVariant),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.NotificationsOff,
                                 contentDescription = null,
-                                tint = Color(0xFF94A3B8),
+                                tint = palette.textSecondary,
                                 modifier = Modifier.size(30.dp)
                             )
                         }
@@ -381,12 +391,12 @@ fun NotificationsScreen(
                             text = "No Notifications Yet",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isDark) Color.White else Color(0xFF252B27)
+                            color = palette.textPrimary
                         )
                         Text(
                             text = "When you register for events, check in, or receive awards, notifications will appear here.",
                             fontSize = 12.sp,
-                            color = Color(0xFF94A3B8),
+                            color = palette.textSecondary,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             lineHeight = 16.sp
                         )
@@ -402,9 +412,9 @@ fun NotificationsScreen(
                         NotificationCard(
                             item = item,
                             isRead = isRead,
-                            isDark = isDark,
+                            palette = palette,
                             onClick = {
-                                readIds = readIds + item.id
+                                markRead(readIds + item.id)
                                 if (item.actionRoute == "events_hub") {
                                     navController.navigate(Screen.EventsHub.route)
                                 } else if (!item.actionRoute.isNullOrBlank()) {
@@ -427,24 +437,19 @@ fun NotificationsScreen(
 private fun NotificationCard(
     item: AppNotificationItem,
     isRead: Boolean,
-    isDark: Boolean,
+    palette: ZayaThemePalette,
     onClick: () -> Unit
 ) {
+    val isDark = palette.isDark
     val timeFormat = SimpleDateFormat("hh:mm a, dd MMM", Locale.getDefault())
     val formattedTime = timeFormat.format(Date(item.timestamp))
 
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = if (isDark) {
-            if (isRead) Color(0xFF121424) else Color(0xFF16182E)
-        } else {
-            if (isRead) Color(0xFFFFFFFF) else Color(0xFFFBFBFE)
-        },
+        color = if (isRead) palette.cardBackground else palette.surfaceElevated,
         border = BorderStroke(
             1.dp,
-            if (!isRead) Color(0xFFC65A32).copy(alpha = 0.35f)
-            else if (isDark) Color(0xFF1F223C)
-            else Color(0xFFE9E0D3)
+            if (!isRead) palette.primary.copy(alpha = 0.42f) else palette.border
         ),
         shadowElevation = if (!isRead && !isDark) 2.dp else 0.dp,
         modifier = Modifier
@@ -484,7 +489,7 @@ private fun NotificationCard(
                         text = item.title,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.5.sp,
-                        color = if (isDark) Color.White else Color(0xFF252B27),
+                        color = palette.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
@@ -494,7 +499,7 @@ private fun NotificationCard(
                             modifier = Modifier
                                 .size(8.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFC65A32))
+                                .background(palette.primary)
                         )
                     }
                 }
@@ -504,7 +509,7 @@ private fun NotificationCard(
                 Text(
                     text = item.message,
                     fontSize = 12.sp,
-                    color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF475569),
+                    color = palette.textSecondary,
                     lineHeight = 17.sp
                 )
 
@@ -518,7 +523,7 @@ private fun NotificationCard(
                     Text(
                         text = formattedTime,
                         fontSize = 10.5.sp,
-                        color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
+                        color = palette.textSecondary
                     )
 
                     if (!item.actionLabel.isNullOrBlank()) {
@@ -527,12 +532,12 @@ private fun NotificationCard(
                                 text = item.actionLabel,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFFC65A32)
+                                color = palette.primary
                             )
                             Icon(
                                 imageVector = Icons.Rounded.ChevronRight,
                                 contentDescription = null,
-                                tint = Color(0xFFC65A32),
+                                tint = palette.primary,
                                 modifier = Modifier.size(14.dp)
                             )
                         }

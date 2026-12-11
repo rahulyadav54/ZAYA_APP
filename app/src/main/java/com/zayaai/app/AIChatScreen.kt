@@ -40,7 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.zayaai.app.ui.theme.*
+import com.zayaai.app.ui.theme.ZayaTheme
+import com.zayaai.app.ui.theme.ZayaThemePalette
 import kotlinx.coroutines.launch
 
 @Composable
@@ -305,15 +306,12 @@ private fun ChatHeader(
     onOpenHistory: () -> Unit = {},
     onNewChat: () -> Unit = {}
 ) {
-    val isDark = LocalIsDarkTheme.current
+    val palette = ZayaTheme.colors
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                if (isDark)
-                    Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.background))
-                else
-                    Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)))
+                Brush.horizontalGradient(listOf(palette.surface, palette.background))
             )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -323,12 +321,12 @@ private fun ChatHeader(
             modifier = Modifier
                 .size(40.dp)
                 .background(
-                    Brush.linearGradient(listOf(NeonPurple, NeonCyan)),
+                    palette.accentBrush,
                     CircleShape
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text("Z", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+            Text("Z", color = palette.onPrimary, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
         }
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -337,12 +335,12 @@ private fun ChatHeader(
             Text(
                 "AI ZAYA",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onBackground
+                color = palette.textPrimary
             )
             Text(
                 conversationTitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = if (isDark) NeonCyan else MaterialTheme.colorScheme.primary,
+                color = palette.primary,
                 maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
@@ -350,7 +348,7 @@ private fun ChatHeader(
 
         if (isSpeaking) {
             IconButton(onClick = onStopSpeaking) {
-                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Stop speaking", tint = NeonCyan)
+                Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = "Stop speaking", tint = palette.primary)
             }
         }
 
@@ -370,7 +368,7 @@ private fun ChatHeader(
 
 @Composable
 private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
-    val isDark = LocalIsDarkTheme.current
+    val palette = ZayaTheme.colors
     val suggestions = listOf(
         "💡 Help me study for exams",
         "💻 Write a Python script",
@@ -388,20 +386,16 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
             modifier = Modifier
                 .size(68.dp)
                 .clip(CircleShape)
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFFC65A32), Color(0xFFE88A63), Color(0xFFD5AD69))
-                    )
-                )
+                .background(palette.accentBrush)
                 .padding(2.dp)
                 .clip(CircleShape)
-                .background(if (isDark) Color(0xFF1D201D) else Color.White),
+                .background(palette.surface),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.AutoAwesome,
                 contentDescription = null,
-                tint = Color(0xFFC65A32),
+                tint = palette.primary,
                 modifier = Modifier.size(32.dp)
             )
         }
@@ -412,13 +406,13 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp
             ),
-            color = if (isDark) Color.White else Color(0xFF252B27)
+            color = palette.textPrimary
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             "Your Futuristic AI Assistant for study, code, and productivity.",
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-            color = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
+            color = palette.textSecondary,
             textAlign = TextAlign.Center
         )
 
@@ -431,7 +425,7 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
                 letterSpacing = 1.1.sp,
                 fontSize = 11.sp
             ),
-            color = Color(0xFFC65A32)
+            color = palette.primary
         )
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -439,12 +433,12 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
         suggestions.forEach { suggestion ->
             Surface(
                 shape = RoundedCornerShape(14.dp),
-                color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
+                color = palette.cardBackground,
                 border = androidx.compose.foundation.BorderStroke(
                     1.dp,
-                    if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3)
+                    palette.border
                 ),
-                shadowElevation = if (isDark) 0.dp else 1.dp,
+                shadowElevation = if (palette.isDark) 0.dp else 1.dp,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
@@ -462,12 +456,12 @@ private fun EmptyChatState(onSuggestionClick: (String) -> Unit = {}) {
                             fontWeight = FontWeight.Medium,
                             fontSize = 13.sp
                         ),
-                        color = if (isDark) Color(0xFFF1F5F9) else Color(0xFF252B27)
+                        color = palette.textPrimary
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                         contentDescription = null,
-                        tint = Color(0xFFC65A32),
+                        tint = palette.primary,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -490,7 +484,7 @@ fun ChatMessageBubble(
 ) {
     val isUser = message.isUser
     val context = LocalContext.current
-    val isDark = LocalIsDarkTheme.current
+    val palette = ZayaTheme.colors
     var feedback by remember { mutableStateOf<Boolean?>(null) }
 
     Row(
@@ -506,15 +500,13 @@ fun ChatMessageBubble(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(listOf(Color(0xFFC65A32), Color(0xFFE88A63), Color(0xFFD5AD69)))
-                    ),
+                    .background(palette.accentBrush),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Rounded.AutoAwesome,
                     contentDescription = "AI ZAYA",
-                    tint = Color.White,
+                    tint = palette.onPrimary,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -537,14 +529,14 @@ fun ChatMessageBubble(
                 ) {
                     Column(
                         modifier = Modifier
-                            .background(Brush.linearGradient(listOf(Color(0xFFC65A32), Color(0xFFE88A63))))
+                            .background(palette.accentBrush)
                             .padding(horizontal = 14.dp, vertical = 12.dp)
                     ) {
                         if (message.attachmentName != null) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
-                                    .background(Color.White.copy(alpha = 0.15f), RoundedCornerShape(8.dp))
+                                    .background(palette.onPrimary.copy(alpha = 0.18f), RoundedCornerShape(8.dp))
                                     .padding(horizontal = 8.dp, vertical = 4.dp)
                             ) {
                                 Icon(
@@ -554,13 +546,13 @@ fun ChatMessageBubble(
                                         else -> Icons.AutoMirrored.Rounded.InsertDriveFile
                                     },
                                     contentDescription = null,
-                                    tint = Color.White.copy(alpha = 0.9f),
+                                    tint = palette.onPrimary.copy(alpha = 0.9f),
                                     modifier = Modifier.size(14.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = message.attachmentName,
-                                    color = Color.White.copy(alpha = 0.9f),
+                                    color = palette.onPrimary.copy(alpha = 0.9f),
                                     style = MaterialTheme.typography.labelSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -570,7 +562,7 @@ fun ChatMessageBubble(
                         }
                         Text(
                             text = message.text,
-                            color = Color.White,
+                            color = palette.onPrimary,
                             style = MaterialTheme.typography.bodyMedium,
                             lineHeight = 22.sp
                         )
@@ -581,19 +573,19 @@ fun ChatMessageBubble(
                 Text(
                     text = formatTimestamp(message.timestamp),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    color = palette.textSecondary.copy(alpha = 0.7f),
                     modifier = Modifier.padding(end = 4.dp)
                 )
             } else {
                 // Professional ChatGPT-Quality AI Response Card
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = if (isDark) Color(0xFF1D201D) else Color(0xFFFFFFFF),
+                    color = palette.cardBackground,
                     border = BorderStroke(
                         1.dp,
-                        if (isDark) Color(0xFF343833) else Color(0xFFE9E0D3)
+                        palette.border
                     ),
-                    shadowElevation = if (isDark) 0.dp else 1.5.dp,
+                    shadowElevation = if (palette.isDark) 0.dp else 1.5.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -613,32 +605,32 @@ fun ChatMessageBubble(
                                         letterSpacing = 0.6.sp,
                                         fontSize = 12.sp
                                     ),
-                                    color = if (isDark) Color(0xFFA5B4FC) else Color(0xFFE88A63)
+                                    color = palette.primary
                                 )
                                 Text(
-                                    text = " • Nemotron 3 Ultra",
+                                    text = " • AI ZAYA",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                    color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
+                                    color = palette.textSecondary
                                 )
                             }
 
                             Text(
                                 text = formatTimestamp(message.timestamp),
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
-                                color = if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8)
+                                color = palette.textSecondary
                             )
                         }
 
                         // Rich Markdown Body
                         MarkdownText(
                             text = message.text,
-                            color = if (isDark) Color(0xFFF1F5F9) else Color(0xFF252B27),
+                            color = palette.textPrimary,
                             lineHeight = 24.sp
                         )
 
                         Spacer(modifier = Modifier.height(10.dp))
                         HorizontalDivider(
-                            color = if (isDark) Color(0xFF20233B) else Color(0xFFF1F5F9),
+                            color = palette.divider,
                             thickness = 1.dp
                         )
                         Spacer(modifier = Modifier.height(6.dp))
@@ -665,7 +657,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.ContentCopy,
                                         contentDescription = "Copy Response",
-                                        tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
+                                        tint = palette.textSecondary,
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -684,7 +676,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = if (isSpeakingThisMessage) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.VolumeUp,
                                         contentDescription = if (isSpeakingThisMessage) "Stop Speaking" else "Read Aloud",
-                                        tint = if (isSpeakingThisMessage) Color(0xFF10B981) else if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
+                                        tint = if (isSpeakingThisMessage) palette.success else palette.textSecondary,
                                         modifier = Modifier.size(17.dp)
                                     )
                                 }
@@ -697,7 +689,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.Share,
                                         contentDescription = "Share Response",
-                                        tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
+                                        tint = palette.textSecondary,
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -710,7 +702,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.Refresh,
                                         contentDescription = "Regenerate Response",
-                                        tint = if (isDark) Color(0xFF94A3B8) else Color(0xFF77756D),
+                                        tint = palette.textSecondary,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -724,7 +716,7 @@ fun ChatMessageBubble(
                                         Icon(
                                             imageVector = Icons.Rounded.Flag,
                                             contentDescription = "Report Inappropriate Response",
-                                            tint = if (isDark) Color(0xFFF87171) else Color(0xFFEF4444),
+                                            tint = palette.error,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
@@ -748,7 +740,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.ThumbUp,
                                         contentDescription = "Good response",
-                                        tint = if (feedback == true) Color(0xFF10B981) else if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8),
+                                        tint = if (feedback == true) palette.success else palette.textSecondary,
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -765,7 +757,7 @@ fun ChatMessageBubble(
                                     Icon(
                                         imageVector = Icons.Rounded.ThumbDown,
                                         contentDescription = "Bad response",
-                                        tint = if (feedback == false) Color(0xFFEF4444) else if (isDark) Color(0xFF77756D) else Color(0xFF94A3B8),
+                                        tint = if (feedback == false) palette.error else palette.textSecondary,
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
@@ -782,13 +774,13 @@ fun ChatMessageBubble(
             Box(
                 modifier = Modifier
                     .size(32.dp)
-                    .background(if (isDark) NeonPurple.copy(alpha = 0.5f) else NeonPurple.copy(alpha = 0.75f), CircleShape),
+                    .background(palette.primary.copy(alpha = 0.85f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Rounded.Person,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = palette.onPrimary,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -800,6 +792,7 @@ fun ChatMessageBubble(
 
 @Composable
 private fun TypingIndicator() {
+    val palette = ZayaTheme.colors
     val infiniteTransition = rememberInfiniteTransition(label = "typing")
 
     Row(
@@ -814,12 +807,12 @@ private fun TypingIndicator() {
             modifier = Modifier
                 .size(32.dp)
                 .background(
-                    Brush.linearGradient(listOf(NeonPurple, NeonCyan)),
+                    palette.accentBrush,
                     CircleShape
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text("Z", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text("Z", color = palette.onPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
 
         Spacer(modifier = Modifier.width(8.dp))
@@ -827,7 +820,7 @@ private fun TypingIndicator() {
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp, 20.dp, 20.dp, 6.dp))
-                .background(MaterialTheme.colorScheme.surface)
+                .background(palette.cardBackground)
                 .padding(horizontal = 18.dp, vertical = 14.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -856,7 +849,7 @@ private fun TypingIndicator() {
                             .size(10.dp)
                             .offset(y = yOffset.dp)
                             .background(
-                                NeonCyan.copy(alpha = alpha),
+                                palette.primary.copy(alpha = alpha),
                                 CircleShape
                             )
                     )
@@ -870,7 +863,7 @@ private fun TypingIndicator() {
 
 @Composable
 private fun VoiceListeningBar(rmsLevel: Float) {
-    val isDark = LocalIsDarkTheme.current
+    val palette = ZayaTheme.colors
     val infiniteTransition = rememberInfiniteTransition(label = "listening_bar")
     val pulseAlpha by infiniteTransition.animateFloat(
         initialValue = 0.5f,
@@ -885,7 +878,7 @@ private fun VoiceListeningBar(rmsLevel: Float) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (isDark) Color(0xFF1A0F2E) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f))
+            .background(palette.surfaceVariant.copy(alpha = 0.7f))
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
@@ -903,15 +896,14 @@ private fun VoiceListeningBar(rmsLevel: Float) {
                         .width(3.dp)
                         .height(barHeight.dp)
                         .background(
-                            if (isDark) NeonCyan.copy(alpha = pulseAlpha * 0.8f)
-                            else MaterialTheme.colorScheme.primary.copy(alpha = pulseAlpha * 0.8f),
+                            palette.primary.copy(alpha = pulseAlpha * 0.85f),
                             RoundedCornerShape(50)
                         )
                 )
             }
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Text("Listening...", color = if (isDark) NeonCyan else MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Text("Listening...", color = palette.primary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }
 
@@ -928,16 +920,16 @@ private fun ChatInputBar(
     isTyping: Boolean,
     hasAttachment: Boolean = false
 ) {
-    val isDark = LocalIsDarkTheme.current
+    val palette = ZayaTheme.colors
     val lastSendClickTime = remember { mutableStateOf(0L) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(28.dp))
+            .background(palette.surface, RoundedCornerShape(28.dp))
             .border(
                 1.dp,
-                if (isDark) NeonCyan.copy(alpha = 0.1f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                palette.border,
                 RoundedCornerShape(28.dp)
             )
             .padding(horizontal = 6.dp, vertical = 4.dp),
@@ -950,7 +942,7 @@ private fun ChatInputBar(
                 .size(40.dp)
                 .background(
                     if (hasAttachment)
-                        Brush.linearGradient(listOf(NeonPurple, NeonCyan))
+                        palette.accentBrush
                     else
                         Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)),
                     CircleShape
@@ -959,9 +951,7 @@ private fun ChatInputBar(
             Icon(
                 Icons.Rounded.AttachFile,
                 contentDescription = "Attach file",
-                tint = if (hasAttachment) Color.White
-                       else if (isDark) NeonCyan.copy(alpha = 0.7f)
-                       else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (hasAttachment) palette.onPrimary else palette.textSecondary,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -973,18 +963,16 @@ private fun ChatInputBar(
                 .size(40.dp)
                 .background(
                     if (isListening)
-                        Brush.linearGradient(listOf(Color(0xFFFF5252), Color(0xFFFF1744)))
-                    else if (isDark)
-                        Brush.linearGradient(listOf(NeonPurple.copy(alpha = 0.3f), NeonCyan.copy(alpha = 0.3f)))
+                        Brush.linearGradient(listOf(palette.error, palette.error.copy(alpha = 0.8f)))
                     else
-                        Brush.linearGradient(listOf(NeonPurple.copy(alpha = 0.7f), NeonCyan.copy(alpha = 0.6f))),
+                        palette.accentBrush,
                     CircleShape
                 )
         ) {
             Icon(
                 if (isListening) Icons.Rounded.Stop else Icons.Rounded.Mic,
                 contentDescription = if (isListening) "Stop" else "Speak",
-                tint = Color.White,
+                tint = palette.onPrimary,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -996,7 +984,7 @@ private fun ChatInputBar(
             placeholder = {
                 Text(
                     if (isListening) "Listening..." else "Ask ZAYA anything...",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    color = palette.textSecondary.copy(alpha = 0.7f),
                     fontSize = 14.sp
                 )
             },
@@ -1008,9 +996,9 @@ private fun ChatInputBar(
                 unfocusedContainerColor = Color.Transparent,
                 focusedIndicatorColor = Color.Transparent,
                 unfocusedIndicatorColor = Color.Transparent,
-                focusedTextColor = MaterialTheme.colorScheme.onBackground,
-                unfocusedTextColor = MaterialTheme.colorScheme.onBackground,
-                cursorColor = NeonCyan
+                focusedTextColor = palette.textPrimary,
+                unfocusedTextColor = palette.textPrimary,
+                cursorColor = palette.primary
             )
         )
 
@@ -1032,14 +1020,14 @@ private fun ChatInputBar(
                 modifier = Modifier
                     .size(44.dp)
                     .background(
-                        Brush.linearGradient(listOf(NeonPurple, NeonCyan)),
+                        palette.accentBrush,
                         CircleShape
                     )
             ) {
                 Icon(
                     Icons.AutoMirrored.Rounded.Send,
                     contentDescription = "Send",
-                    tint = Color.White,
+                    tint = palette.onPrimary,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -1056,7 +1044,7 @@ private fun AttachmentPreviewBar(
     attachmentType: String,
     onRemove: () -> Unit
 ) {
-    val isDark = LocalIsDarkTheme.current
+    val palette = ZayaTheme.colors
     val context = LocalContext.current
 
     Row(
@@ -1064,12 +1052,12 @@ private fun AttachmentPreviewBar(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 6.dp)
             .background(
-                if (isDark) Color(0xFF1E1E30) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                palette.cardBackground,
                 RoundedCornerShape(16.dp)
             )
             .border(
                 1.dp,
-                if (isDark) NeonCyan.copy(alpha = 0.15f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                palette.border,
                 RoundedCornerShape(16.dp)
             )
             .padding(10.dp),
@@ -1095,10 +1083,10 @@ private fun AttachmentPreviewBar(
                     contentScale = ContentScale.Crop
                 )
             } else {
-                AttachmentIcon(attachmentType, isDark)
+                AttachmentIcon(attachmentType, palette)
             }
         } else {
-            AttachmentIcon(attachmentType, isDark)
+            AttachmentIcon(attachmentType, palette)
         }
 
         Spacer(modifier = Modifier.width(12.dp))
@@ -1107,7 +1095,7 @@ private fun AttachmentPreviewBar(
             Text(
                 text = fileName,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onBackground,
+                color = palette.textPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1119,7 +1107,7 @@ private fun AttachmentPreviewBar(
                     else -> "📎 File attached"
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isDark) NeonCyan.copy(alpha = 0.7f) else MaterialTheme.colorScheme.primary
+                color = palette.primary
             )
         }
 
@@ -1131,7 +1119,7 @@ private fun AttachmentPreviewBar(
             Icon(
                 Icons.Rounded.Close,
                 contentDescription = "Remove attachment",
-                tint = MaterialTheme.colorScheme.error,
+                tint = palette.error,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -1139,13 +1127,12 @@ private fun AttachmentPreviewBar(
 }
 
 @Composable
-private fun AttachmentIcon(attachmentType: String, isDark: Boolean) {
+private fun AttachmentIcon(attachmentType: String, palette: ZayaThemePalette) {
     Box(
         modifier = Modifier
             .size(48.dp)
             .background(
-                if (isDark) Brush.linearGradient(listOf(NeonPurple.copy(alpha = 0.3f), NeonCyan.copy(alpha = 0.3f)))
-                else Brush.linearGradient(listOf(NeonPurple.copy(alpha = 0.15f), NeonCyan.copy(alpha = 0.15f))),
+                palette.primaryMuted,
                 RoundedCornerShape(10.dp)
             ),
         contentAlignment = Alignment.Center
@@ -1158,7 +1145,7 @@ private fun AttachmentIcon(attachmentType: String, isDark: Boolean) {
                 else -> Icons.AutoMirrored.Rounded.InsertDriveFile
             },
             contentDescription = null,
-            tint = if (isDark) NeonCyan else NeonPurple,
+            tint = palette.primary,
             modifier = Modifier.size(26.dp)
         )
     }
@@ -1173,7 +1160,7 @@ private fun AttachmentOptionsSheet(
     onPickDocument: () -> Unit,
     onTakePhoto: () -> Unit
 ) {
-    val isDark = LocalIsDarkTheme.current
+    val palette = ZayaTheme.colors
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1181,7 +1168,7 @@ private fun AttachmentOptionsSheet(
             Text(
                 "Attach File",
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
+                color = palette.textPrimary
             )
         },
         text = {
@@ -1192,7 +1179,7 @@ private fun AttachmentOptionsSheet(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .clickable { onPickImage() },
-                    color = if (isDark) Color(0xFF1E1E30) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    color = palette.surfaceVariant.copy(alpha = 0.6f),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Row(
@@ -1203,17 +1190,17 @@ private fun AttachmentOptionsSheet(
                             modifier = Modifier
                                 .size(42.dp)
                                 .background(
-                                    Brush.linearGradient(listOf(Color(0xFF6E72FC), Color(0xFF9D50BB))),
+                                    palette.accentBrush,
                                     CircleShape
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Image, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Rounded.Image, contentDescription = null, tint = palette.onPrimary, modifier = Modifier.size(22.dp))
                         }
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
-                            Text("Image", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
-                            Text("JPG, PNG, WEBP", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Image", fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                            Text("JPG, PNG, WEBP", style = MaterialTheme.typography.labelSmall, color = palette.textSecondary)
                         }
                     }
                 }
@@ -1226,7 +1213,7 @@ private fun AttachmentOptionsSheet(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .clickable { onPickDocument() },
-                    color = if (isDark) Color(0xFF1E1E30) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    color = palette.surfaceVariant.copy(alpha = 0.6f),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Row(
@@ -1237,17 +1224,17 @@ private fun AttachmentOptionsSheet(
                             modifier = Modifier
                                 .size(42.dp)
                                 .background(
-                                    Brush.linearGradient(listOf(Color(0xFFFF5252), Color(0xFFFF9800))),
+                                    Brush.linearGradient(listOf(palette.secondary, palette.accent)),
                                     CircleShape
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Rounded.Description, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                            Icon(Icons.Rounded.Description, contentDescription = null, tint = palette.onPrimary, modifier = Modifier.size(22.dp))
                         }
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
-                            Text("Document", fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onBackground)
-                            Text("PDF, TXT, DOC, CSV, JSON", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Document", fontWeight = FontWeight.SemiBold, color = palette.textPrimary)
+                            Text("PDF, TXT, DOC, CSV, JSON", style = MaterialTheme.typography.labelSmall, color = palette.textSecondary)
                         }
                     }
                 }
@@ -1256,10 +1243,10 @@ private fun AttachmentOptionsSheet(
         confirmButton = {},
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text("Cancel", color = palette.primary)
             }
         },
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = palette.dialogBackground,
         shape = RoundedCornerShape(20.dp)
     )
 }
@@ -1291,9 +1278,10 @@ private fun ChatHistoryDialog(
         }
     }
 
+    val palette = ZayaTheme.colors
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = palette.dialogBackground
     ) {
         Column(
             modifier = Modifier
@@ -1386,9 +1374,9 @@ private fun ChatHistoryDialog(
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(
                                 containerColor = if (isCurrent)
-                                    NeonPurple.copy(alpha = 0.14f)
+                                    palette.primaryMuted
                                 else
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                                    palette.cardBackground
                             ),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -1401,7 +1389,7 @@ private fun ChatHistoryDialog(
                                 Icon(
                                     Icons.Rounded.ChatBubbleOutline,
                                     contentDescription = null,
-                                    tint = if (isCurrent) NeonCyan else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = if (isCurrent) palette.primary else palette.textSecondary,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))

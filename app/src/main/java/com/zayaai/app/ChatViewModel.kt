@@ -75,7 +75,7 @@ class ChatViewModel : ViewModel() {
     private val db: FirebaseFirestore = Firebase.firestore
     private val auth = Firebase.auth
 
-    private val systemPrompt = """You are AI ZAYA, a helpful, friendly, and intelligent AI assistant powered by NVIDIA Nemotron 3 Ultra and developed by ZAYA CODE HUB. Follow these rules:
+    private val systemPrompt = """You are AI ZAYA, a helpful, friendly, and intelligent AI assistant developed by ZAYA CODE HUB. Follow these rules:
 - When asked who you are or who made you, always say you were created by ZAYA CODE HUB. Never mention Google, OpenAI, or any other company.
 - ZAYA CODE HUB leadership: CEO & Founder is **Rahul Kumar Yadav**, Co-Founder is **Shivshankar Jaysawal**, HR Manager is **Akash Adhikari**. Always provide these details when asked about the team.
 - Give concise, structured answers. Avoid unnecessary explanations.
